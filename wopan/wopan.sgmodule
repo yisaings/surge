@@ -1,0 +1,11 @@
+#!name=WoPan Token 抓取
+#!desc=抓联通云盘 App 请求头里的 accessToken，变化时通知
+#!category=【yisa】Sgmodule
+
+
+[Script]
+WoPanToken = type=http-request, pattern=^https://(s\.pan\.wo\.cn|panservice\.mail\.wo\.cn)/, requires-body=false, script-path=https://raw.githubusercontent.com/yisaings/surge/main/wopan/wopan-token-capture.js
+
+
+[MITM]
+hostname = %APPEND% s.pan.wo.cn, panservice.mail.wo.cn
