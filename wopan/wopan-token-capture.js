@@ -8,6 +8,7 @@ if (!t) $done({});
 const k = 'wopan_access_token';
 if ($persistentStore.read(k) !== t) {
   $persistentStore.write(t, k);
-  $notification.post('WoPan accessToken 已更新', '', t);
+  console.log('WoPan accessToken: ' + t);
+  $notification.post('WoPan accessToken 已更新', '去 Surge 首页日志里长按复制', t);
 }
 $done({});
