@@ -1,6 +1,7 @@
 const CK_KEY = "dian115_portal_token";
 const BASE = "https://m.dian115.com";
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Mobile/24A446 Safari/604.1";
+const SCRIPT_VERSION = "v5";
 
 function bufToB64url(buf) {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -287,9 +288,9 @@ async function doSignin() {
         msg = j.msg;
       }
     } catch (e) {}
-    $notification.post("dian115", "签到结果", msg);
+    $notification.post("dian115", "签到结果 [" + SCRIPT_VERSION + "]", msg);
   } catch (e) {
-    $notification.post("dian115", "签到失败", String(e && e.message || e).slice(0, 200));
+    $notification.post("dian115", "签到失败 [" + SCRIPT_VERSION + "]", String(e && e.message || e).slice(0, 200));
   }
   $done({});
 }
