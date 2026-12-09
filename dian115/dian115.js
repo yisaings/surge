@@ -1,7 +1,7 @@
 const CK_KEY = "dian115_portal_token";
 const BASE = "https://m.dian115.com";
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Mobile/24A446 Safari/604.1";
-const SCRIPT_VERSION = "v7";
+const SCRIPT_VERSION = "v8";
 
 function bufToB64url(buf) {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -269,7 +269,6 @@ async function doSignin() {
       "Content-Type": "application/json",
       "Origin": BASE,
       "Referer": BASE + "/me/signin",
-      "X-Portal-Browser-Proof": proof,
       "X-Portal-Browser-TS": ts,
       "X-Portal-Browser-Nonce": nonce,
       "X-Portal-Browser-Sig": sig
