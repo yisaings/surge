@@ -1,7 +1,7 @@
 const CK_KEY = "dian115_portal_token";
 const BASE = "https://m.dian115.com";
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Mobile/24A446 Safari/604.1";
-const SCRIPT_VERSION = "v5";
+const SCRIPT_VERSION = "v6";
 
 function bufToB64url(buf) {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -260,8 +260,8 @@ async function doSignin() {
     const nonce = randomNonce();
     const path = "/api/portal/signin";
     const signStr = version === 2
-      ? "portal-browser-request/v2 " + sessionId + " POST " + path + " " + ts + " " + nonce
-      : "portal-browser-request " + ts + " " + nonce;
+      ? "portal-browser-request/v2\n" + sessionId + "\nPOST\n" + path + "\n" + ts + "\n" + nonce
+      : "portal-browser-request/v1\nPOST\n" + path + "\n" + ts + "\n" + nonce;
     const hashHex = sha256(signStr);
     if (!hashHex) throw new Error("SHA-256 计算失败（非 ASCII 输入）");
     const sig = ecdsaSign(hashHex, privKey);
