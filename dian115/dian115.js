@@ -215,8 +215,9 @@ async function doSignin() {
       "User-Agent": UA,
       "Cookie": ck
     };
-    const ch = await httpGet(BASE + "/api/portal/auth/browser-challenge", baseHeaders);
-    const chJson = JSON.parse(ch.data || "{}");
+    const ch = await httpGet(BASE + "/api/portal/auth/browser-challenge", Object.assign({}, baseHeaders, { "Referer": BASE + "/me/signin", "Origin": BASE }));
+    let chJson;
+    try { chJson = JSON.parse(ch.data || "{}"); } catch (e) { throw new Error("challenge 返回非 JSON（HTTP " + (ch.resp && ch.resp.status) + "）：" + String(ch.data || "").slice(0, 150)); }
     if (chJson.enabled === false) {
       throw new Error("browser proof 已关闭，请重试");
     }
@@ -233,9 +234,10 @@ async function doSignin() {
       y: bufToB64url(bigIntToBytes(pub.y, 32))
     };
     const sess = await httpPost(BASE + "/api/portal/auth/browser-session",
-      Object.assign({}, baseHeaders, { "Content-Type": "application/json", "X-Portal-Browser-Proof": proof }),
+      Object.assign({}, baseHeaders, { "Content-Type": "application/json", "X-Portal-Browser-Proof": proof, "Referer": BASE + "/me/signin", "Origin": BASE }),
       JSON.stringify({ public_jwk: pubJwk, signature_version: 2 }));
-    const sessJson = JSON.parse(sess.data || "{}");
+    let sessJson;
+    try { sessJson = JSON.parse(sess.data || "{}"); } catch (e) { throw new Error("session 返回非 JSON（HTTP " + (sess.resp && sess.resp.status) + "）：" + String(sess.data || "").slice(0, 150)); }
     if (sessJson.enabled === false) {
       throw new Error("browser session 已关闭");
     }
