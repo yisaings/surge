@@ -2,7 +2,7 @@
 #!desc=dian115 每日签到，模块参数可调整签到时间。\n登录网站后打开签到页即可获取Token.
 #!arguments=定时签到:3 0 * * *,禁用脚本:dian115[Token],禁用MITM:hostname
 #!arguments-desc=定时签到：Cron表达式，默认每天早上 00:03 执行。\n\n禁用脚本：禁用获取Token脚本，输入 # 表示禁用。\n\n禁用MITM：禁用MITM主机名，输入 # 表示禁用。
-#!category=Sgmodule
+#!category=【yisa】Sgmodule
 
 
 [Script]
