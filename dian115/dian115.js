@@ -1,7 +1,7 @@
 const CK_KEY = "dian115_portal_token";
 const BASE = "https://m.dian115.com";
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Mobile/24A446 Safari/604.1";
-const SCRIPT_VERSION = "v8";
+const SCRIPT_VERSION = "v9";
 
 function bufToB64url(buf) {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -184,7 +184,12 @@ function httpPost(url, headers, body) {
 function saveToken() {
   const headers = $request.headers || {};
   const ck = headers["Cookie"] || headers["cookie"] || "";
-  const m = ck.match(/portal_token=[^;]+/);
+  let m = ck.match(/portal_token=[^;]+/);
+  const rh = ($response && $response.headers) || {};
+  const sc = rh["Set-Cookie"] || rh["set-cookie"] || "";
+  const scList = Array.isArray(sc) ? sc.join("; ") : String(sc);
+  const rm = scList.match(/portal_token=[^;]+/);
+  if (rm) m = rm;
   if (!m) {
     $done({});
     return;
