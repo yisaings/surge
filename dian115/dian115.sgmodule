@@ -7,9 +7,9 @@
 
 [Script]
 
-dian115[签到] = type=cron,cronexp="{{{定时签到}}}",wake-system=1,script-path=https://raw.githubusercontent.com/yisaings/surge/refs/heads/main/dian115/dian115.js?v=6,timeout=60,script-update-interval=300
+dian115[签到] = type=cron,cronexp="{{{定时签到}}}",wake-system=1,script-path=https://raw.githubusercontent.com/yisaings/surge/refs/heads/main/dian115/dian115.js?v=7,timeout=60,script-update-interval=300
 
-{{{禁用脚本}}} = type=http-response,pattern=^https:\/\/m\.dian115\.com\/api\/portal\/,requires-body=1,script-path=https://raw.githubusercontent.com/yisaings/surge/refs/heads/main/dian115/dian115.js?v=6,timeout=60,script-update-interval=300
+{{{禁用脚本}}} = type=http-response,pattern=^https:\/\/m\.dian115\.com\/api\/portal\/,requires-body=1,script-path=https://raw.githubusercontent.com/yisaings/surge/refs/heads/main/dian115/dian115.js?v=7,timeout=60,script-update-interval=300
 
 
 [MITM]
