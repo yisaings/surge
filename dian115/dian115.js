@@ -215,14 +215,7 @@ async function doSignin() {
       "User-Agent": UA,
       "Cookie": ck
     };
-    const ch = await httpGet(BASE + "/api/portal/auth/browser-challenge", Object.assign({}, baseHeaders, { "Referer": BASE + "/me/signin", "Origin": BASE }));
-    let chJson;
-    try { chJson = JSON.parse(ch.data || "{}"); } catch (e) { throw new Error("challenge 返回非 JSON（HTTP " + (ch.resp && ch.resp.status) + "）：" + String(ch.data || "").slice(0, 150)); }
-    if (chJson.enabled === false) {
-      throw new Error("browser proof 已关闭，请重试");
-    }
-    const proof = String(chJson.proof || "");
-    if (!proof) throw new Error("拿不到 browser proof");
+    try { await httpGet(BASE + "/api/portal/auth/policy", baseHeaders); } catch (e) {}
     const n = P256.n;
     const privBytes = randomBytes(32);
     const privKey = mod(bytesToBigInt(privBytes), n - 1n) + 1n;
@@ -233,16 +226,31 @@ async function doSignin() {
       x: bufToB64url(bigIntToBytes(pub.x, 32)),
       y: bufToB64url(bigIntToBytes(pub.y, 32))
     };
-    const sess = await httpPost(BASE + "/api/portal/auth/browser-session",
-      Object.assign({}, baseHeaders, { "Content-Type": "application/json", "X-Portal-Browser-Proof": proof, "Referer": BASE + "/me/signin", "Origin": BASE }),
-      JSON.stringify({ public_jwk: pubJwk, signature_version: 2 }));
-    let sessJson;
-    try { sessJson = JSON.parse(sess.data || "{}"); } catch (e) { throw new Error("session 返回非 JSON（HTTP " + (sess.resp && sess.resp.status) + "）：" + String(sess.data || "").slice(0, 150)); }
-    if (sessJson.enabled === false) {
-      throw new Error("browser session 已关闭");
+    let sessJson = null;
+    let lastErr = "";
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const ch = await httpGet(BASE + "/api/portal/auth/browser-challenge", Object.assign({}, baseHeaders, { "Referer": BASE + "/me/signin", "Origin": BASE }));
+      let chJson;
+      try { chJson = JSON.parse(ch.data || "{}"); } catch (e) { throw new Error("challenge 返回非 JSON（HTTP " + (ch.resp && ch.resp.status) + "）：" + String(ch.data || "").slice(0, 150)); }
+      if (chJson.enabled === false) {
+        throw new Error("browser proof 已关闭，请重试");
+      }
+      const proof = String(chJson.proof || "");
+      if (!proof) throw new Error("拿不到 browser proof");
+      const sess = await httpPost(BASE + "/api/portal/auth/browser-session",
+        Object.assign({}, baseHeaders, { "Content-Type": "application/json", "X-Portal-Browser-Proof": proof, "Referer": BASE + "/me/signin", "Origin": BASE }),
+        JSON.stringify({ public_jwk: pubJwk, signature_version: 2 }));
+      try { sessJson = JSON.parse(sess.data || "{}"); } catch (e) { throw new Error("session 返回非 JSON（HTTP " + (sess.resp && sess.resp.status) + "）：" + String(sess.data || "").slice(0, 150)); }
+      if (sessJson.enabled === false) {
+        throw new Error("browser session 已关闭");
+      }
+      if (sessJson.session_id) break;
+      lastErr = String(sess.data || "").slice(0, 120);
+      console.log("dian115 session attempt " + (attempt + 1) + " failed: " + lastErr);
+      if (sessJson.code !== "browser_proof_invalid") break;
     }
-    const sessionId = String(sessJson.session_id || "");
-    if (!sessionId) throw new Error("拿不到 session_id：" + (sess.data || "").slice(0, 120));
+    const sessionId = String((sessJson && sessJson.session_id) || "");
+    if (!sessionId) throw new Error("拿不到 session_id：" + lastErr);
     const serverTime = Number(sessJson.server_time_ms);
     const pt = Number.isFinite(serverTime) ? serverTime - Date.now() : 0;
     const version = Number(sessJson.signature_version) === 2 ? 2 : 1;
