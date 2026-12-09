@@ -228,6 +228,7 @@ async function doSignin() {
     };
     let sessJson = null;
     let lastErr = "";
+    let proof = "";
     for (let attempt = 0; attempt < 2; attempt++) {
       const ch = await httpGet(BASE + "/api/portal/auth/browser-challenge", Object.assign({}, baseHeaders, { "Referer": BASE + "/me/signin", "Origin": BASE }));
       let chJson;
@@ -235,7 +236,7 @@ async function doSignin() {
       if (chJson.enabled === false) {
         throw new Error("browser proof 已关闭，请重试");
       }
-      const proof = String(chJson.proof || "");
+      proof = String(chJson.proof || "");
       if (!proof) throw new Error("拿不到 browser proof");
       const sess = await httpPost(BASE + "/api/portal/auth/browser-session",
         Object.assign({}, baseHeaders, { "Content-Type": "application/json", "X-Portal-Browser-Proof": proof, "Referer": BASE + "/me/signin", "Origin": BASE }),
