@@ -1,7 +1,7 @@
 const CK_KEY = "dian115_portal_token";
 const BASE = "https://m.dian115.com";
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Mobile/24A446 Safari/604.1";
-const SCRIPT_VERSION = "v10";
+const SCRIPT_VERSION = "v11";
 
 function bufToB64url(buf) {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -258,6 +258,13 @@ async function doSignin() {
     }
     const sessionId = String((sessJson && sessJson.session_id) || "");
     if (!sessionId) throw new Error("拿不到 session_id：" + lastErr);
+    try {
+      const ch2 = await httpGet(BASE + "/api/portal/auth/browser-challenge", Object.assign({}, baseHeaders, { "Referer": BASE + "/me/signin", "Origin": BASE }));
+      const ch2Json = JSON.parse(ch2.data || "{}");
+      if (ch2Json.proof) proof = String(ch2Json.proof);
+    } catch (e) {
+      console.log("dian115 refresh proof failed, reuse old proof: " + String(e && e.message || e));
+    }
     const serverTime = Number(sessJson.server_time_ms);
     const pt = Number.isFinite(serverTime) ? serverTime - Date.now() : 0;
     const version = Number(sessJson.signature_version) === 2 ? 2 : 1;
