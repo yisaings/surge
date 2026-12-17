@@ -9,9 +9,9 @@
 
 vpsnat[签到] = type=cron,cronexp="{{{定时签到}}}",wake-system=1,script-path=https://raw.githubusercontent.com/yisaings/surge/refs/heads/main/vpsnat/vpsnat.js,timeout=60,script-update-interval=300
 
-{{{禁用脚本}}} = type=http-request,pattern=^https:\/\/www\.vpsnat\.com\/api\/,script-path=https://raw.githubusercontent.com/yisaings/surge/refs/heads/main/vpsnat/vpsnat.js,timeout=60,script-update-interval=300
+{{{禁用脚本}}} = type=http-request,pattern=^https:\/\/(www|ai)\.vpsnat\.com\/api\/,script-path=https://raw.githubusercontent.com/yisaings/surge/refs/heads/main/vpsnat/vpsnat.js,timeout=60,script-update-interval=300
 
 
 [MITM]
 
-{{{禁用MITM}}} = %APPEND% www.vpsnat.com
+{{{禁用MITM}}} = %APPEND% www.vpsnat.com, ai.vpsnat.com
