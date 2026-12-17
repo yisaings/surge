@@ -16,7 +16,7 @@ if (typeof $request !== "undefined" && $request.method === "POST") {
     $persistentStore.write(body, BODY_KEY);
     notify("115签到", "凭证已保存", "之后每天自动签到");
   } else {
-    notify("115签到", "凭证抓取失败", "没抓到Cookie或请求体，请再手动签到一次");
+    notify("115签到", "凭证抓取失败", "headers=" + Object.keys($request.headers).join(",") + " body长度=" + body.length);
   }
   $done({});
 } else {
