@@ -55,5 +55,10 @@ DOMAIN,mssdk.volces.com,REJECT
 DOMAIN,tnc3-alisc1.zijieapi.com,REJECT
 DOMAIN,sf3-fe-tos.pglstatp-toutiao.com,REJECT
 DOMAIN,playback.newbuy.chinaunicom.cn,REJECT
+DOMAIN,sessions.bugsnag.com,REJECT
+DOMAIN,api.share.mob.com,REJECT
+DOMAIN,cfgc.zztfly.com,REJECT
+DOMAIN,upc.zztfly.com,REJECT
+DOMAIN,wrapper.cyapi.cn,REJECT
 [MITM]
 hostname = %APPEND% m.client.10010.com, m.10010.com, card.10010.com, img.client.10010.com
