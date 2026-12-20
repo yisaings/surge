@@ -1,3 +1,48 @@
+var SW_KEYS = ['home','mine','mall','search','popup','nav'];
+var swArg = {};
+try { String($argument || '').split('&').forEach(function (p) { var i = p.indexOf('='); if (i > 0) swArg[p.slice(0, i)] = p.slice(i + 1); }); } catch (e) {}
+var swStore = {};
+try { swStore = JSON.parse($persistentStore.read('yisa10010sw') || '{}'); } catch (e) {}
+function swOn(k) {
+  if (swStore[k] !== undefined) return swStore[k] !== false && swStore[k] !== 'false';
+  if (swArg[k] !== undefined) return swArg[k] !== 'false';
+  return true;
+}
+var url0 = $request.url;
+if (url0.indexOf('yisa-clean-settings') !== -1) {
+  var mSet = url0.match(/[?&]set=([a-z]+):(true|false)/);
+  if (mSet && SW_KEYS.indexOf(mSet[1]) !== -1) {
+    swStore[mSet[1]] = mSet[2] === 'true';
+    $persistentStore.write(JSON.stringify(swStore), 'yisa10010sw');
+    $done({ response: { status: 200, headers: { 'Content-Type': 'application/json' }, body: '{"ok":true}' } });
+  } else {
+    var labels = { home: '首页去营销', mine: '我的页去营销', mall: '商城空白', search: '搜索热词', popup: '弹窗/推送/提醒', nav: '导航菜单过滤' };
+    var rows = SW_KEYS.map(function (k) {
+      return '<div class="row"><span>' + labels[k] + '</span><button data-k="' + k + '" class="' + (swOn(k) ? 'on' : '') + '"></button></div>';
+    }).join('');
+    var html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>联通精简</title><style>body{font-family:-apple-system;background:#f2f2f7;margin:0;padding:20px}h1{font-size:20px}.card{background:#fff;border-radius:14px;padding:6px 16px}.row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #eee}.row:last-child{border:0}button{width:52px;height:32px;border-radius:16px;border:0;background:#ddd;position:relative}button:after{content:"";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;transition:.2s}button.on{background:#34c759}button.on:after{left:22px}p{color:#888;font-size:13px}</style></head><body><h1>联通精简开关</h1><div class="card">' + rows + '</div><p>开=隐藏/过滤，关=恢复。改完重启联通 App 生效。</p><script>document.querySelectorAll("button").forEach(function(b){b.onclick=function(){var on=!b.classList.contains("on");b.classList.toggle("on",on);fetch(location.pathname+"?set="+b.dataset.k+":"+on);};});</scr' + 'ipt></body></html>';
+    $done({ response: { status: 200, headers: { 'Content-Type': 'text/html;charset=utf-8' }, body: html } });
+  }
+} else {
+var grp = null;
+if (/queryIndexWaterfall|getServiceHomeMarketingBits|queryIndexExclusiveOffers|queryOMO|homefusion|navHome|queryNewHomePageidShowData|queryCfig|queryUserInfoSeven|queryBroadbandRenewalData|query517Active|omoQianrenqianmian|homeView/.test(url0)) grp = 'home';
+else if (/copywritingAdvertisement|myRecommend|myColorfulRingtone|myPoints|myWallet|newUserInfo|getDeviceInfo|precisionKeyAndActivity|aggregateFloor|myinfo12/.test(url0)) grp = 'mine';
+else if (/mall-access|mall-order/.test(url0)) grp = 'mall';
+else if (/searchDiscoverListExpress|searchScrollWord/.test(url0)) grp = 'search';
+else if (/homePopUpActivityNew|queryPushMessage|serviceReminder/.test(url0)) grp = 'popup';
+else if (/navMenuList/.test(url0)) grp = 'nav';
+if (grp && !swOn(grp)) {
+  $done({});
+} else if (url0.indexOf('findIconInfo') !== -1) {
+  var b0 = $response.body || '';
+  try {
+    var o0 = JSON.parse(b0);
+    if (Array.isArray(o0.data) && !o0.data.some(function (it) { return it.title === '精简开关'; })) {
+      o0.data.push({ id: 'yisa-clean-settings', title: '精简开关', iconType: '2', linkUrl: 'https://m.client.10010.com/yisa-clean-settings' });
+    }
+    $done({ body: JSON.stringify(o0) });
+  } catch (e) { $done({}); }
+} else {
 var url = $request.url;
 var body = $response.body || '';
 
@@ -216,7 +261,7 @@ if (obj) {
   } else if (url.indexOf('mall-access/query/FlowWindowAndBanner') !== -1) {
     obj.data = {};
   } else if (url.indexOf('naviService/navMenuList') !== -1) {
-    var NAV_BLOCK = ['百亿补贴', '更多套餐', '流量专区', '装宽带', '宽带新装', '宽带升级', '腾讯王卡', '选靓号', '流量特惠', '1元1GB', '宽带办理', '全屋光宽带'];
+    var NAV_BLOCK = ['百亿补贴', '更多套餐', '流量专区', '装宽带', '宽带新装', '宽带升级', '腾讯王卡', '选靓号', '流量特惠', '1元1GB', '宽带办理', '全屋光宽带', '附近闪送', '闪送'];
     if (obj.data && obj.data.value && Array.isArray(obj.data.value.list)) {
       obj.data.value.list = obj.data.value.list.filter(function (it) {
         return NAV_BLOCK.indexOf(it.title) === -1 && NAV_BLOCK.indexOf(it.menuAliasName) === -1;
@@ -228,5 +273,8 @@ if (obj) {
   $done({ body: JSON.stringify(obj) });
 } else {
   $done({});
+}
+}
+
 }
 }
