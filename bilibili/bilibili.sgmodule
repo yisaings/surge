@@ -1,12 +1,13 @@
 #!name=哔哩哔哩精简
 #!desc=去开屏、弹窗与我的页营销区
 #!category=【yisa】Sgmodule
-#!arguments=splash:true,popup:true,mine:true
-#!arguments-desc=splash 开屏广告，popup 推送弹窗，mine 我的页营销区
+#!arguments=splash:true,popup:true,home:true,tab:true
+#!arguments-desc=splash 开屏广告，popup 推送弹窗，home 首页大图横幅，tab 底栏与游戏图标
 [Script]
-哔哩哔哩开屏 = type=http-response,pattern=^https://app\.bilibili\.com/x/v2/splash/,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/bilibili/bilibili-ad.js?v=1,argument=splash={{{splash}}}&popup={{{popup}}}&mine={{{mine}}}
-哔哩哔哩我的页 = type=http-response,pattern=^https://app\.bilibili\.com/x/v2/account/mine,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/bilibili/bilibili-ad.js?v=1,argument=splash={{{splash}}}&popup={{{popup}}}&mine={{{mine}}}
-哔哩哔哩弹窗 = type=http-response,pattern=^https://api\.bilibili\.com/x/push/popup/setting,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/bilibili/bilibili-ad.js?v=1,argument=splash={{{splash}}}&popup={{{popup}}}&mine={{{mine}}}
+哔哩哔哩开屏 = type=http-response,pattern=^https://app\.bilibili\.com/x/v2/splash/,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/bilibili/bilibili-ad.js?v=2,argument=splash={{{splash}}}&popup={{{popup}}}&home={{{home}}}&tab={{{tab}}}
+哔哩哔哩弹窗 = type=http-response,pattern=^https://api\.bilibili\.com/x/push/popup/setting,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/bilibili/bilibili-ad.js?v=2,argument=splash={{{splash}}}&popup={{{popup}}}&home={{{home}}}&tab={{{tab}}}
+哔哩哔哩首页横幅 = type=http-response,pattern=^https://app\.bilibili\.com/x/v2/feed/index,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/bilibili/bilibili-ad.js?v=2,argument=splash={{{splash}}}&popup={{{popup}}}&home={{{home}}}&tab={{{tab}}}
+哔哩哔哩底栏 = type=http-response,pattern=^https://app\.bilibili\.com/x/resource/show/tab,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/bilibili/bilibili-ad.js?v=2,argument=splash={{{splash}}}&popup={{{popup}}}&home={{{home}}}&tab={{{tab}}}
 [URL Rewrite]
 ^https://cm\.bilibili\.com/ _ reject
 ^https://data\.bilibili\.com/ _ reject
