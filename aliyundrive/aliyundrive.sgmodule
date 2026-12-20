@@ -4,15 +4,15 @@
 #!arguments=home:true,banner:true,capsule:true
 #!arguments-desc=true=隐藏/过滤，false=恢复，改完重启 App
 [Script]
-阿里云盘首页组件 = type=http-response, pattern=^https://bizapi\.alipan\.com/apps/v1/user/home/widgets, requires-body=true, script-path=https://raw.githubusercontent.com/yisaings/surge/main/aliyundrive/aliyundrive-ad.js?v=3, argument=home={{{home}}}&banner={{{banner}}}&capsule={{{capsule}}}
-阿里云盘横幅 = type=http-response, pattern=^https://member\.alipan\.com/v1/users/(onboard_list|notice), requires-body=true, script-path=https://raw.githubusercontent.com/yisaings/surge/main/aliyundrive/aliyundrive-ad.js?v=3, argument=home={{{home}}}&banner={{{banner}}}&capsule={{{capsule}}}
-阿里云盘胶囊 = type=http-response, pattern=^https://member\.alipan\.com/v1/config/customCapsule, requires-body=true, script-path=https://raw.githubusercontent.com/yisaings/surge/main/aliyundrive/aliyundrive-ad.js?v=3, argument=home={{{home}}}&banner={{{banner}}}&capsule={{{capsule}}}
-阿里云盘工具入口 = type=http-response, pattern=^https://member\.alipan\.com/v1/users/tools, requires-body=true, script-path=https://raw.githubusercontent.com/yisaings/surge/main/aliyundrive/aliyundrive-ad.js?v=3, argument=home={{{home}}}&banner={{{banner}}}&capsule={{{capsule}}}
-阿里云盘开关页 = type=http-request, pattern=^https://pages\.aliyundrive\.com/yisa-clean-settings, requires-body=true, script-path=https://raw.githubusercontent.com/yisaings/surge/main/aliyundrive/aliyundrive-ad.js?v=3, argument=home={{{home}}}&banner={{{banner}}}&capsule={{{capsule}}}
+阿里云盘首页组件 = type=http-response, pattern=^https://bizapi\.alipan\.com/apps/v1/user/home/widgets, requires-body=true, script-path=https://raw.githubusercontent.com/yisaings/surge/main/aliyundrive/aliyundrive-ad.js?v=4, argument=home={{{home}}}&banner={{{banner}}}&capsule={{{capsule}}}
+阿里云盘横幅 = type=http-response, pattern=^https://member\.alipan\.com/v1/users/(onboard_list|notice), requires-body=true, script-path=https://raw.githubusercontent.com/yisaings/surge/main/aliyundrive/aliyundrive-ad.js?v=4, argument=home={{{home}}}&banner={{{banner}}}&capsule={{{capsule}}}
+阿里云盘胶囊 = type=http-response, pattern=^https://member\.alipan\.com/v1/config/customCapsule, requires-body=true, script-path=https://raw.githubusercontent.com/yisaings/surge/main/aliyundrive/aliyundrive-ad.js?v=4, argument=home={{{home}}}&banner={{{banner}}}&capsule={{{capsule}}}
+阿里云盘工具入口 = type=http-response, pattern=^https://member\.alipan\.com/v1/users/tools, requires-body=true, script-path=https://raw.githubusercontent.com/yisaings/surge/main/aliyundrive/aliyundrive-ad.js?v=4, argument=home={{{home}}}&banner={{{banner}}}&capsule={{{capsule}}}
+阿里云盘开关页 = type=http-request, pattern=^https://www\.aliyundrive\.com/yisa-clean-settings, requires-body=true, script-path=https://raw.githubusercontent.com/yisaings/surge/main/aliyundrive/aliyundrive-ad.js?v=4, argument=home={{{home}}}&banner={{{banner}}}&capsule={{{capsule}}}
 [Rule]
 DOMAIN-SUFFIX,umeng.com,REJECT
 DOMAIN-SUFFIX,umengcloud.com,REJECT
 DOMAIN,px.effirst.com,REJECT
 DOMAIN,sessions.bugsnag.com,REJECT
 [MITM]
-hostname = %APPEND% bizapi.alipan.com, member.alipan.com, pages.aliyundrive.com
+hostname = %APPEND% bizapi.alipan.com, member.alipan.com, www.aliyundrive.com
