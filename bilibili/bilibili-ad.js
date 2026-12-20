@@ -46,14 +46,6 @@ function processBili(url, body) {
           });
         }
       }
-        const more = (j.data.sections_v2 || []).find(s => s.title === '更多服务');
-        if (more && Array.isArray(more.items) && !more.items.some(i => i.title === '精简开关')) {
-          const base = more.items.find(i => i.title === '设置') || more.items[0] || {};
-          const item = JSON.parse(JSON.stringify(base));
-           item.title = '精简开关';
-          item.uri = 'bilibili://browser?url=' + encodeURIComponent('https://app.bilibili.com/settings/yisa');
-          more.items.unshift(item);
-        }
       return JSON.stringify(j);
     }
     if (url.includes('/x/push/popup/setting')) {
