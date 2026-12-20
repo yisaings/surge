@@ -113,7 +113,7 @@ function processBaiduMap(url, body) {
     if (url.includes('/feed-server/nearby/ads') || url.includes('/feed-server/nearby/poi_rec_change') || url.includes('ecom.map.baidu.com/ad-ops/afd/ad')) {
       return '{}';
     }
-    if (url.includes('/grow-engine/api/common/userHome') || url.includes('/virtualassets/skin/ucenterrecommend')) {
+    if (url.includes('/grow-engine/') || url.includes('afd.baidu.com/afd/entry') || url.includes('/virtualassets/skin/ucenterrecommend')) {
       return '{}';
     }
     if (url.includes('/datacenter/group/groupconf')) {
