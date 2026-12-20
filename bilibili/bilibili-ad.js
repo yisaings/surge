@@ -50,7 +50,7 @@ function processBili(url, body) {
         if (more && Array.isArray(more.items) && !more.items.some(i => i.title === '精简开关')) {
           const base = more.items.find(i => i.title === '设置') || more.items[0] || {};
           const item = JSON.parse(JSON.stringify(base));
-          item.title = '精简开关';
+          item.id = 114514; item.title = '精简开关';
           item.uri = 'bilibili://browser?url=' + encodeURIComponent('https://www.bilibili.com/yisa-clean-settings');
           more.items.push(item);
         }
