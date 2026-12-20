@@ -1,6 +1,6 @@
 const arg = {};
 (typeof $argument !== "undefined" ? $argument : "").split("&").forEach(p => { const [k, v] = p.split("="); if (k) arg[k] = v; });
-const saved = (() => { try { return JSON.parse($persistentStore.read("yisaBiliSw") || "{}"); } catch (e) { return {}; } })();
+const saved = (() => { try { return JSON.parse((typeof $persistentStore !== "undefined" ? $persistentStore.read("yisaBiliSw") : null) || "{}"); } catch (e) { return {}; } })();
 const hide = (k, def) => saved[k] !== undefined ? saved[k] : (arg[k] === undefined ? def : arg[k] === "true");
 const MINE = {
   mine_vip: null, mine_creative: "创作中心", mine_service: "我的服务", mine_more: "更多服务",
