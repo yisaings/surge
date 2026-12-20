@@ -46,6 +46,11 @@ function processBili(url, body) {
           });
         }
       }
+        const more = (j.data.sections_v2 || []).find(s => s.title === '更多服务');
+        if (more && Array.isArray(more.items) && !more.items.some(i => i.title === '精简开关')) {
+          const idx = more.items.findIndex(i => i.title === '设置');
+          more.items.splice(idx < 0 ? more.items.length : idx + 1, 0, { id: 129515499, title: '精简开关', icon: 'https://biliverse.github.io/settings/assets/Biliverse_subject.png', uri: 'bilibili://browser?url=' + encodeURIComponent('https://app.bilibili.com/settings/yisa'), common_op_item: {} });
+        }
       return JSON.stringify(j);
     }
     if (url.includes('/x/push/popup/setting')) {
