@@ -25,7 +25,7 @@ if (url0.indexOf('yisa-clean-settings') !== -1) {
   }
 } else {
 var grp = null;
-if (/queryIndexWaterfall|getServiceHomeMarketingBits|queryIndexExclusiveOffers|queryOMO|homefusion|navHome|queryNewHomePageidShowData|queryCfig|queryUserInfoSeven|queryBroadbandRenewalData|query517Active|omoQianrenqianmian|homeView/.test(url0)) grp = 'home';
+if (/queryIndexWaterfall|getServiceHomeMarketingBits|queryIndexExclusiveOffers|queryOMO|homefusion|navHome|queryNewHomePageidShowData|queryCfig|queryUserInfoSeven|queryBroadbandRenewalData|query517Active|queryIndexCfig|omoQianrenqianmian|homeView/.test(url0)) grp = 'home';
 else if (/copywritingAdvertisement|myRecommend|myColorfulRingtone|myPoints|myWallet|newUserInfo|getDeviceInfo|precisionKeyAndActivity|aggregateFloor|myinfo12/.test(url0)) grp = 'mine';
 else if (/mall-access|mall-order/.test(url0)) grp = 'mall';
 else if (/searchDiscoverListExpress|searchScrollWord/.test(url0)) grp = 'search';
@@ -239,6 +239,15 @@ if (obj) {
     }
   } else if (url.indexOf('mobileserviceNine/api/v1/index/queryCfig') !== -1) {
     if (obj.data) obj.data.pageListItem = Array.isArray(obj.data.pageListItem) ? [] : {};
+  } else if (url.indexOf('queryIndexCfig') !== -1) {
+    if (obj.data) {
+      if (obj.data.indexHeadTab && Array.isArray(obj.data.indexHeadTab.tabCfgArray)) {
+        obj.data.indexHeadTab.tabCfgArray = obj.data.indexHeadTab.tabCfgArray.filter(function (it) { return it.title === '首页'; });
+      }
+      if (obj.data.indexSelectedTab && Array.isArray(obj.data.indexSelectedTab.tabCfgArray)) {
+        obj.data.indexSelectedTab.tabCfgArray = obj.data.indexSelectedTab.tabCfgArray.filter(function (it) { return it.navName === '推荐'; });
+      }
+    }
   } else if (url.indexOf('queryBroadbandRenewalData') !== -1) {
     obj.data = null;
   } else if (url.indexOf('mall-access/homePage/v25/query/smartHome') !== -1) {
