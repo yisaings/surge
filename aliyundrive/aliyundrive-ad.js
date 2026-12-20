@@ -22,7 +22,7 @@ if (url.includes("yisa-clean-settings")) {
   try {
     const obj = JSON.parse(body);
     if (url.includes("/apps/v1/user/home/widgets")) {
-      if (on("home")) { delete obj.introduceAlipan; delete obj.signIn; }
+      if (on("home")) { delete obj.introduceAlipan; delete obj.signIn; delete obj.banners; }
     } else if (url.includes("/v1/users/onboard_list")) {
       if (on("banner") && Array.isArray(obj.result)) obj.result = [];
     } else if (url.includes("/v1/config/customCapsule")) {
@@ -37,7 +37,7 @@ if (url.includes("yisa-clean-settings")) {
       if (on("banner")) { if (Array.isArray(obj.result)) obj.result = []; if (Array.isArray(obj.data)) obj.data = []; }
     } else if (url.includes("/v1/users/tools")) {
       if (obj.result && Array.isArray(obj.result.moreTools) && !obj.result.moreTools.some(t => t.id === "yisaClean")) {
-        obj.result.moreTools.unshift({ id: "yisaClean", icon: "https://gw.alicdn.com/imgextra/i1/O1CN01JKxLOS1W7souvpZFm_!!6000000002742-2-tps-60-60.png", name: "精简开关", scheme: "smartdrive://webview?url=https%3A%2F%2Fpages.aliyundrive.com%2Fyisa-clean-settings%3FdisableNav%3DYES", profitDesc: null, version: null });
+        obj.result.moreTools.unshift({ id: "yisaClean", icon: "https://gw.alicdn.com/imgextra/i1/O1CN01JKxLOS1W7souvpZFm_!!6000000002742-2-tps-60-60.png", name: "精简开关", scheme: "smartdrive://webview?url=https%3A%2F%2Fwww.aliyundrive.com%2Fyisa-clean-settings", profitDesc: null, version: null });
       }
     }
     body = JSON.stringify(obj);
