@@ -10,6 +10,7 @@
 百度网盘任务系统卡 = type=http-response, pattern=^https://pan\.baidu\.com/coins/center/notice, requires-body=true, script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidupan/baidupan-ad.js?v=3, argument=splash={{{splash}}}&popup={{{popup}}}&home={{{home}}}&mine={{{mine}}}
 百度网盘游戏中心 = type=http-response, pattern=^https://pan\.baidu\.com/act/v2/gamecenter/, requires-body=true, script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidupan/baidupan-ad.js?v=3, argument=splash={{{splash}}}&popup={{{popup}}}&home={{{home}}}&mine={{{mine}}}
 百度网盘任务列表 = type=http-response, pattern=^https://pan\.baidu\.com/api/taskscore/tasklist, requires-body=true, script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidupan/baidupan-ad.js?v=3, argument=splash={{{splash}}}&popup={{{popup}}}&home={{{home}}}&mine={{{mine}}}, max-size=-1
+百度网盘广告配置 = type=http-response, pattern=^https://pan\.baidu\.com/(rest/2\.0/pcs/adv|buy/ad/conf), requires-body=true, script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidupan/baidupan-ad.js?v=3, argument=splash={{{splash}}}&popup={{{popup}}}&home={{{home}}}&mine={{{mine}}}
 [URL Rewrite]
 ^https://update\.pan\.baidu\.com/statistics _ reject
 ^https://diskapi\.baidu\.com/rest/2\.0/netdisk/log _ reject
@@ -26,5 +27,6 @@
 ^https://mssdk\.volces\.com/ri/report_otob _ reject
 ^https://tdid\.m\.qq\.com/event/report _ reject
 ^https://api-nxs-v4\.mentamob\.com/ _ reject
+^https://mobads.*\.baidu\.com/ _ reject
 [MITM]
 hostname = %APPEND% pan.baidu.com, update.pan.baidu.com, diskapi.baidu.com, cpc-service-square.58iclick.com, cpc-service-square.yunxish.com, cpc-service-square.iggrowth.cn, bz-ipdx.baidu.com, logrcv.yunxish.com, usr-api.yunxish.com, service.yunxish.com, tracelog-debug.yunxish.com, sessions.bugsnag.com, mssdk.volces.com, tdid.m.qq.com
