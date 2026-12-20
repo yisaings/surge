@@ -47,7 +47,7 @@ function processBili(url, body) {
         }
         const more = (j.data.sections_v2 || []).find(s => s.title === '更多服务');
         if (more && Array.isArray(more.items) && !more.items.some(i => i.title === '精简开关')) {
-          more.items.push({ id: 999001, title: '精简开关', uri: 'bilibili://browser?url=' + encodeURIComponent('https://www.bilibili.com/yisa-clean-settings'), icon: 'http://i0.hdslb.com/bfs/archive/7ca840cf1d887a45ee1ef441ab57845bf26ef5fa.png', common_op_item: {}, corner_pixel: 0, biz_type: 0 });
+          more.items.push({ id: 407, title: '精简开关', uri: 'bilibili://browser?url=' + encodeURIComponent('https://www.bilibili.com/yisa-clean-settings'), icon: 'http://i0.hdslb.com/bfs/archive/7ca840cf1d887a45ee1ef441ab57845bf26ef5fa.png', common_op_item: {}, corner_pixel: 0, biz_type: 0 });
         }
       }
       return JSON.stringify(j);
