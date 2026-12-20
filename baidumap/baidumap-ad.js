@@ -1,5 +1,5 @@
 const arg = {};
-($argument || "").split("&").forEach(p => { const [k, v] = p.split("="); if (k) arg[k] = v; });
+(typeof $argument !== "undefined" ? $argument : "").split("&").forEach(p => { const [k, v] = p.split("="); if (k) arg[k] = v; });
 const on = k => arg[k] !== "false";
 function processBaiduMap(url, body) {
   if (!on("home") && (url.includes('qt=ads') || url.includes('/aimode-router/') || url.includes('/aiagent/') || url.includes('/widget/floatballadd'))) return body;
