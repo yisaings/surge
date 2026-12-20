@@ -1,5 +1,13 @@
+const arg = {};
+(typeof $argument !== "undefined" ? $argument : "").split("&").forEach(p => { const [k, v] = p.split("="); if (k) arg[k] = v; });
+const on = k => arg[k] !== "false";
 var KINGKONG_KEEP = ['相册', '视频', '文档', '音频', '备份', '同步'];
 function processBaiduPan(url, body) {
+  if (!on("splash") && url.indexOf('/api/getsyscfg') !== -1) return body;
+  if (!on("popup") && (url.indexOf('/act/api/activityentry') !== -1 || url.indexOf('/api/notice/list') !== -1)) return body;
+  if (!on("mine") && (url.indexOf('/rest/2.0/membership/user') !== -1 || url.indexOf('/coins/center/notice') !== -1 || url.indexOf('/act/v2/gamecenter/') !== -1 || url.indexOf('/api/taskscore/tasklist') !== -1)) return body;
+  if (!on("home") && url.indexOf('/feed/kingkongdistrict') !== -1) return body;
+  if (url.indexOf('/rest/2.0/pcs/adv') !== -1 || url.indexOf('/buy/ad/conf') !== -1) return '{}';
   var obj = JSON.parse(body);
   var changed = false;
   if (url.indexOf('/api/getsyscfg') !== -1) {
