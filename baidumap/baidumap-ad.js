@@ -25,7 +25,12 @@ function processBaiduMap(url, body) {
     if (url.includes('/usercenter/mine/page')) {
       const j = JSON.parse(body);
       if (j && j.data) {
-        if (Array.isArray(j.data.card_list)) j.data.card_list = j.data.card_list.filter(c => c !== 'gold');
+        if (Array.isArray(j.data.card_list)) j.data.card_list = j.data.card_list.filter(c => c === 'car' || c === 'voice');
+        j.data.corner_marks = {};
+        j.data.shop = {};
+        j.data.recommend_car = {};
+        j.data.charge_station = {};
+        j.data.gas_station = {};
         j.data.finance = {};
         j.data.gold_coin_card = {};
         j.data.new_user_entrance = {};
@@ -40,7 +45,7 @@ function processBaiduMap(url, body) {
     }
     if (url.includes('/feed/govui/rich_content')) {
       const j = JSON.parse(body);
-      if (j && j.data && j.data.posts) j.data.posts.content = [];
+      if (j && j.data) { if (j.data.posts) j.data.posts.content = []; if (j.data.themes) j.data.themes.content = []; }
       return JSON.stringify(j);
     }
     if (url.includes('/living/nearby/api')) {
