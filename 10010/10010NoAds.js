@@ -243,6 +243,7 @@ if (obj) {
     if (obj.data) {
       if (obj.data.indexHeadTab && Array.isArray(obj.data.indexHeadTab.tabCfgArray)) {
         obj.data.indexHeadTab.tabCfgArray = obj.data.indexHeadTab.tabCfgArray.filter(function (it) { return it.title === '首页'; });
+        obj.data.indexHeadTab.img = '';
         obj.data.indexHeadTab.tabCfgArray.push({ title: '精简开关', url: 'https://m.client.10010.com/yisa-clean-settings', miniProgramUrl: '' });
       }
       obj.data.signImg = '';
