@@ -64,6 +64,5 @@ DOMAIN,sessions.bugsnag.com,REJECT
 DOMAIN,api.share.mob.com,REJECT
 DOMAIN,cfgc.zztfly.com,REJECT
 DOMAIN,upc.zztfly.com,REJECT
-DOMAIN,wrapper.cyapi.cn,REJECT
 [MITM]
 hostname = %APPEND% m.client.10010.com, m.10010.com, card.10010.com, img.client.10010.com
