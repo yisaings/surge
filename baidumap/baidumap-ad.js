@@ -25,7 +25,7 @@ function processBaiduMap(url, body) {
     if (url.includes('/usercenter/mine/page')) {
       const j = JSON.parse(body);
       if (j && j.data) {
-        if (Array.isArray(j.data.card_list)) j.data.card_list = j.data.card_list.filter(c => c === 'car' || c === 'voice');
+        if (Array.isArray(j.data.card_list)) j.data.card_list = [];
         j.data.corner_marks = {};
         j.data.shop = {};
         j.data.recommend_car = {};
@@ -35,7 +35,7 @@ function processBaiduMap(url, body) {
         j.data.gold_coin_card = {};
         j.data.new_user_entrance = {};
         j.data.gold = {};
-        if (j.data.voice_card) j.data.voice_card.rcmdtopics = {};
+        j.data.voice_card = {}; j.data.voice = {};
         j.data.sport_card = {};
         if (j.data.caricon && Array.isArray(j.data.caricon.list)) j.data.caricon.list = [];
         j.data.footPrint = {};
