@@ -25,21 +25,21 @@ function processBaiduMap(url, body) {
     if (url.includes('/usercenter/mine/page')) {
       const j = JSON.parse(body);
       if (j && j.data) {
-        if (Array.isArray(j.data.card_list)) j.data.card_list = [];
-        delete j.data.corner_marks;
-        delete j.data.shop;
-        delete j.data.recommend_car;
-        delete j.data.charge_station;
-        delete j.data.gas_station;
-        delete j.data.finance;
-        delete j.data.gold_coin_card;
-        delete j.data.new_user_entrance;
-        delete j.data.gold;
-        delete j.data.voice_card; delete j.data.voice;
-        delete j.data.sport_card;
+        if (Array.isArray(j.data.card_list)) j.data.card_list = j.data.card_list.filter(c => c !== 'gold');
+        j.data.corner_marks = {};
+        j.data.shop = {};
+        j.data.recommend_car = {};
+        j.data.charge_station = {};
+        j.data.gas_station = {};
+        j.data.finance = {};
+        j.data.gold_coin_card = {};
+        j.data.new_user_entrance = {};
+        j.data.gold = {};
+        j.data.voice_card = {}; j.data.voice = {};
+        j.data.sport_card = {};
         if (j.data.caricon && Array.isArray(j.data.caricon.list)) j.data.caricon.list = [];
-        delete j.data.footPrint;
-        delete j.data.street_view_card;
+        j.data.footPrint = {};
+        j.data.street_view_card = {};
       }
       return JSON.stringify(j);
     }
