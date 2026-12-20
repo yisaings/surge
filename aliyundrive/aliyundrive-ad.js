@@ -31,12 +31,13 @@ if (url.includes("yisa-clean-settings")) {
         delete obj.result.client.savaSharePage;
         delete obj.result.client.videoRoom;
         delete obj.result.client.home_activity;
+        if (obj.result.applet) { delete obj.result.applet.dingtalkSchoolBackupSpaceTopBannner; delete obj.result.applet.dingtalkSchoolResourceSpaceTopBannner; delete obj.result.applet.dingtalkSchoolTopBannner; }
       }
     } else if (url.includes("/v1/users/notice")) {
       if (on("banner")) { if (Array.isArray(obj.result)) obj.result = []; if (Array.isArray(obj.data)) obj.data = []; }
     } else if (url.includes("/v1/users/tools")) {
       if (obj.result && Array.isArray(obj.result.moreTools) && !obj.result.moreTools.some(t => t.id === "yisaClean")) {
-        obj.result.moreTools.unshift({ id: "yisaClean", icon: "https://gw.alicdn.com/imgextra/i1/O1CN01JKxLOS1W7souvpZFm_!!6000000002742-2-tps-60-60.png", name: "精简开关", scheme: "smartdrive://webview?url=https%3A%2F%2Fmember.alipan.com%2Fyisa-clean-settings", profitDesc: null, version: null });
+        obj.result.moreTools.unshift({ id: "yisaClean", icon: "https://gw.alicdn.com/imgextra/i1/O1CN01JKxLOS1W7souvpZFm_!!6000000002742-2-tps-60-60.png", name: "精简开关", scheme: "smartdrive://webview?url=https%3A%2F%2Fpages.aliyundrive.com%2Fyisa-clean-settings%3FdisableNav%3DYES", profitDesc: null, version: null });
       }
     }
     body = JSON.stringify(obj);
