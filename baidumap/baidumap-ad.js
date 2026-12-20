@@ -1,4 +1,11 @@
+const arg = {};
+($argument || "").split("&").forEach(p => { const [k, v] = p.split("="); if (k) arg[k] = v; });
+const on = k => arg[k] !== "false";
 function processBaiduMap(url, body) {
+  if (!on("home") && (url.includes('qt=ads') || url.includes('/aimode-router/') || url.includes('/aiagent/') || url.includes('/widget/floatballadd'))) return body;
+  if (!on("mine") && (url.includes('/usercenter/mine/page') || url.includes('/grow-engine/') || url.includes('/virtualassets/'))) return body;
+  if (!on("feed") && (url.includes('/feed-server/') || url.includes('/feed/govui/') || url.includes('/living/nearby/'))) return body;
+  if (!on("popup") && (url.includes('/client/noticebar/') || url.includes('/contributor-bus/'))) return body;
   try {
     if (url.includes('/client/phpui2/') && url.includes('qt=ads')) {
       const j = JSON.parse(body);
@@ -97,6 +104,9 @@ function processBaiduMap(url, body) {
       const j = JSON.parse(body);
       if (j && j.data) j.data = {};
       return JSON.stringify(j);
+    }
+    if (url.includes('/grow-engine/api/common/userHome') || url.includes('/virtualassets/skin/ucenterrecommend')) {
+      return '{}';
     }
     if (url.includes('/datacenter/group/groupconf')) {
       const j = JSON.parse(body);
