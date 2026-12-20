@@ -8,12 +8,19 @@ function processBili(url, body) {
       if (j.data) { j.data.list = []; j.data.show = []; j.data.event_list = []; }
       return JSON.stringify(j);
     }
-    if (on("mine") && url.includes('/x/v2/account/mine')) {
-      if (j.data && Array.isArray(j.data.sections_v2)) {
-        j.data.sections_v2 = j.data.sections_v2.filter(s => s.title && s.title.indexOf('创作') === -1 && s.title.indexOf('推荐') === -1);
+    if (on("home") && url.includes('/x/v2/feed/index')) {
+      if (j.data && Array.isArray(j.data.items)) {
+        j.data.items = j.data.items.filter(it => !(it.card_type && (it.card_type.indexOf('banner') !== -1 || it.card_type.indexOf('ad') !== -1)) && !it.ad_info);
       }
-      if (j.data) { delete j.data.vip_section; delete j.data.creative_center; }
       return JSON.stringify(j);
+    }
+    if (on("tab") && url.includes('/x/resource/show/tab')) {
+      const walk = o => {
+        if (Array.isArray(o)) return o.filter(x => !(x && (x.name === '会员购' || x.title === '会员购' || x.name === '游戏' || x.title === '游戏'))).map(walk);
+        if (o && typeof o === 'object') { Object.keys(o).forEach(k => { o[k] = walk(o[k]); }); }
+        return o;
+      };
+      return JSON.stringify(walk(j));
     }
     if (on("popup") && url.includes('/x/push/popup/setting')) {
       if (j.data) j.data = {};
