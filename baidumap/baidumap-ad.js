@@ -25,7 +25,7 @@ function processBaiduMap(url, body) {
     if (url.includes('/usercenter/mine/page')) {
       const j = JSON.parse(body);
       if (j && j.data) {
-        if (Array.isArray(j.data.card_list)) j.data.card_list = j.data.card_list.filter(c => c !== 'gold');
+        if (Array.isArray(j.data.card_list)) j.data.card_list = [];
         j.data.corner_marks = {};
         j.data.shop = {};
         j.data.recommend_car = {};
