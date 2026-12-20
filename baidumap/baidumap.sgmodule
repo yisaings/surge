@@ -1,6 +1,8 @@
 #!name=百度地图精简
 #!desc=去营销区与我的页营销卡
 #!category=【yisa】Sgmodule
+#!arguments=home:true,mine:true,feed:true,popup:true
+#!arguments-desc=home 首页营销，mine 我的页营销卡，feed 周边信息流，popup 弹窗通知
 [URL Rewrite]
 ^https://newclient\.map\.baidu\.com/client/crossmarketing/ _ reject
 ^https://newclient\.map\.baidu\.com/stats/transparent\.gif _ reject
@@ -16,25 +18,25 @@
 ^https://sofire\.baidu\.com/ _ reject
 ^https://newclient\.map\.baidu\.com/client/imap/ulog/ups _ reject
 [Script]
-百度地图phpui2广告 = type=http-response,pattern=newclient\.map\.baidu\.com/client/phpui2/.*qt=ads,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图通知栏 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/client/noticebar/get,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图附近信息流 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/feed-server/feed/nearby_flow,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图我的页 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/usercenter/mine/page,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图首页笔记 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/feed/govui/rich_content,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图附近页 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/living/nearby/api,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图悬浮球 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/widget/floatballadd,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图打车 = type=http-response,pattern=^https://yongche\.baidu\.com/,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图电商广告 = type=http-response,pattern=^https://ecom\.map\.baidu\.com/ad-ops/,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图酒店 = type=http-response,pattern=^https://maphotel\.baidu\.com/hotel_visible/nearbyfeed,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图车主 = type=http-response,pattern=^https://carowner\.baidu\.com/carownerui/api/pass/get,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图积分墙 = type=http-response,pattern=^https://integralwall\.baidu\.com/integralwall/interact/check,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图广告配置 = type=http-response,pattern=^https://afdconf\.baidu\.com/afd/platform,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图AI推荐首页 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/aimode-router/homepage,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图AI场景入口 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/aiagent/aiAgent/scene,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图周边POI推荐 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/feed-server/nearby/poi_rec,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图赏金任务提示 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/contributor-bus/bounty/tips,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图活动任务 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/feed-server/activity/task_init,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图车主配置 = type=http-response,pattern=^https://appnavi\.baidu\.com/datacenter/group/groupconf,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js
-百度地图附近广告 = type=http-response,pattern=^https://(newclient\.map\.baidu\.com/feed-server/nearby/(ads|poi_rec_change)|ecom\.map\.baidu\.com/ad-ops/afd/ad),requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=5,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图phpui2广告 = type=http-response,pattern=newclient\.map\.baidu\.com/client/phpui2/.*qt=ads,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图通知栏 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/client/noticebar/get,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图附近信息流 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/feed-server/feed/nearby_flow,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图我的页 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/usercenter/mine/page,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图首页笔记 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/feed/govui/rich_content,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图附近页 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/living/nearby/api,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图悬浮球 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/widget/floatballadd,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图打车 = type=http-response,pattern=^https://yongche\.baidu\.com/,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图电商广告 = type=http-response,pattern=^https://ecom\.map\.baidu\.com/ad-ops/,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图酒店 = type=http-response,pattern=^https://maphotel\.baidu\.com/hotel_visible/nearbyfeed,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图车主 = type=http-response,pattern=^https://carowner\.baidu\.com/carownerui/api/pass/get,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图积分墙 = type=http-response,pattern=^https://integralwall\.baidu\.com/integralwall/interact/check,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图广告配置 = type=http-response,pattern=^https://afdconf\.baidu\.com/afd/platform,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图AI推荐首页 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/aimode-router/homepage,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图AI场景入口 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/aiagent/aiAgent/scene,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图周边POI推荐 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/feed-server/nearby/poi_rec,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图赏金任务提示 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/contributor-bus/bounty/tips,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图活动任务 = type=http-response,pattern=^https://newclient\.map\.baidu\.com/feed-server/activity/task_init,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图车主配置 = type=http-response,pattern=^https://appnavi\.baidu\.com/datacenter/group/groupconf,requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
+百度地图附近广告 = type=http-response,pattern=^https://(newclient\.map\.baidu\.com/feed-server/nearby/(ads|poi_rec_change)|ecom\.map\.baidu\.com/ad-ops/afd/ad),requires-body=true,script-path=https://raw.githubusercontent.com/yisaings/surge/main/baidumap/baidumap-ad.js?v=6,argument=home={{{home}}}&mine={{{mine}}}&feed={{{feed}}}&popup={{{popup}}}
 [MITM]
 hostname = %APPEND% newclient.map.baidu.com, yongche.baidu.com, ecom.map.baidu.com, maphotel.baidu.com, carowner.baidu.com, integralwall.baidu.com, afdconf.baidu.com, appnavi.baidu.com, ulogimap.baidu.com, daup.map.baidu.com, nsclick.baidu.com, bz-ipdx.baidu.com, mores.toponad.com, *.statisticslinks.com, *.yunxish.com, cpc-service-square.iggrowth.cn
