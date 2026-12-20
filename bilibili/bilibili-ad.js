@@ -68,7 +68,7 @@ function settingsPage() {
   const mine = Object.keys(LABELS).filter(k => k.indexOf('mine_') === 0).map(row).join('');
   return '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="background:#111;color:#eee;font-family:-apple-system;padding:16px"><h3>精简开关（勾选=隐藏）</h3><h4>首页</h4>' + home + '<h4>我的页</h4>' + mine + '<script>document.querySelectorAll("input").forEach(function(c){c.onchange=function(){var o={};document.querySelectorAll("input").forEach(function(x){o[x.dataset.k]=x.checked});fetch(location.href,{method:"POST",body:JSON.stringify(o)}).then(function(){})}})<\/script></body>';
 }
-if (typeof $request !== 'undefined' && $request.url.includes('yisa-clean-settings')) {
+if (typeof $request !== 'undefined' && $request.url.includes('settings/yisa')) {
   if ($request.method === 'POST') {
     try { $persistentStore.write($request.body || '{}', 'yisaBiliSw'); } catch (e) {}
     $done({ response: { status: 200, headers: { 'Content-Type': 'application/json' }, body: '{"ok":true}' } });
