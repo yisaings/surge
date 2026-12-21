@@ -218,6 +218,16 @@ async function main() {
 
     try {
         let obj = JSON.parse(body);
+        if (obj && obj.data && Array.isArray(obj.data.items)) {
+            var _sw2 = {}; try { _sw2 = JSON.parse($persistentStore.read('yisaBiliSw') || '{}'); } catch (e) {}
+            obj.data.items = obj.data.items.filter(function (it) {
+                var ct = it.card_type || '';
+                if (_sw2.home_banner !== false && (ct.indexOf('banner') !== -1 || ct.indexOf('large') !== -1 || it.ad_info)) return false;
+                if (_sw2.home_feed_live !== false && (it.goto === 'live' || ct.indexOf('live') !== -1)) return false;
+                return true;
+            });
+        }
+
         let isApp = Array.isArray(obj?.data?.items);
         let isWeb = Array.isArray(obj?.data?.item);
         let targetList = isApp ? obj.data.items : (isWeb ? obj.data.item : null);
