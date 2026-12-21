@@ -408,7 +408,7 @@ function filterView(b){
       var tv=pbVal(null,tab);
       var parts=pbFields(tv).map(function(p){
         if(p.fn!==2)return p.raw;
-        var secs=pbFields(pbVal(null,p)).filter(function(s){var b=pbVal(null,s),pat=[0xe8,0xa7,0x86,0xe9,0xa2,0x91,0xe6,0x8f,0x90,0xe5,0x8f,0x8a];for(var i=0;i+12<=b.length;i++){var m=1;for(var j=0;j<12;j++)if(b[i+j]!==pat[j]){m=0;break}if(m)return false}return true}).map(function(s){
+        var secs=pbFields(pbVal(null,p)).filter(function(s){if(s.wt!==2)return true;var b=pbVal(null,s),pat=[0xe8,0xa7,0x86,0xe9,0xa2,0x91,0xe6,0x8f,0x90,0xe5,0x8f,0x8a];for(var i=0;i+12<=b.length;i++){var m=1;for(var j=0;j<12;j++)if(b[i+j]!==pat[j]){m=0;break}if(m)return false}return true}).map(function(s){
           if(s.fn!==2)return s.raw;
           var sv=pbVal(null,s);
           var sf=pbFields(sv);
