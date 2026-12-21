@@ -1,3 +1,19 @@
+function inflateRaw(d){var p=0,b=0,n=0;function bits(c){while(n<c){b|=d[p++]<<n;n+=8}var v=b&((1<<c)-1);b>>=c;n-=c;return v}
+function huff(lens){var max=Math.max.apply(null,lens),cnt=new Array(max+1).fill(0);lens.forEach(function(l){if(l)cnt[l]++});var code=0,next=new Array(max+1).fill(0);for(var i=1;i<=max;i++){code=(code+cnt[i-1])<<1;next[i]=code}var map={};lens.forEach(function(l,s){if(l)map[l+':'+(next[l]++)]=s});return{max:max,map:map}}
+function dec(h){var code=0;for(var l=1;l<=h.max;l++){code=(code<<1)|bits(1);var s=h.map[l+':'+code];if(s!==undefined)return s}throw new Error('bad code')}
+var LENB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LENE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],
+DSTB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DSTE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13],
+ORD=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+var out=[];var fin=0;
+while(!fin){fin=bits(1);var type=bits(2);
+if(type===0){b=0;n=0;var len=d[p]|(d[p+1]<<8);p+=4;for(var i=0;i<len;i++)out.push(d[p++]);continue}
+var lit,dist;
+if(type===1){var ll=[];for(var i=0;i<288;i++)ll.push(i<144?8:i<256?9:i<280?7:8);lit=huff(ll);dist=huff(new Array(32).fill(5))}
+else{var hlit=bits(5)+257,hdist=bits(5)+1,hclen=bits(4)+4;var cl=new Array(19).fill(0);for(var i=0;i<hclen;i++)cl[ORD[i]]=bits(3);var ch=huff(cl);var lens=[];while(lens.length<hlit+hdist){var s=dec(ch);if(s<16)lens.push(s);else if(s===16){var r=3+bits(2);for(var i=0;i<r;i++)lens.push(lens[lens.length-1])}else if(s===17){var r=3+bits(3);for(var i=0;i<r;i++)lens.push(0)}else{var r=11+bits(7);for(var i=0;i<r;i++)lens.push(0)}}lit=huff(lens.slice(0,hlit));dist=huff(lens.slice(hlit))}
+while(1){var s=dec(lit);if(s<256)out.push(s);else if(s===256)break;else{var li=s-257;var length=LENB[li]+bits(LENE[li]);var ds=dec(dist);var dd=DSTB[ds]+bits(DSTE[ds]);var start=out.length-dd;for(var i=0;i<length;i++)out.push(out[start+i])}}}
+return new Uint8Array(out)}
+function gunzip(d){var p=10;if(d[3]&4)p+=2+(d[p]|(d[p+1]<<8));if(d[3]&8)while(d[p++]);if(d[3]&16)while(d[p++]);if(d[3]&2)p+=2;return inflateRaw(d.slice(p))}
+
 const arg = {};
 (typeof $argument !== "undefined" ? $argument : "").split("&").forEach(p => { const [k, v] = p.split("="); if (k) arg[k] = v; });
 const saved = (() => { try { return JSON.parse((typeof $persistentStore !== "undefined" ? $persistentStore.read("yisaBiliSw") : null) || "{}"); } catch (e) { return {}; } })();
@@ -117,18 +133,14 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
   try {
     var raw = $response.body instanceof Uint8Array ? $response.body : new Uint8Array($response.body);
     if (raw && raw.length > 5 && raw[0] === 1) {
-      var ds = new DecompressionStream('gzip');
-      var stream = new Response(raw.slice(5).buffer).body.pipeThrough(ds);
-      new Response(stream).arrayBuffer().then(function (ab) {
-        var out = filterView(new Uint8Array(ab)); try{$notification.post('哔哩播放页','过滤完成',String(raw.length)+'->'+String(out.length))}catch(e){}
-        var frame = new Uint8Array(5 + out.length);
-        frame[0] = 0;
-        frame[1] = (out.length >>> 24) & 255; frame[2] = (out.length >>> 16) & 255; frame[3] = (out.length >>> 8) & 255; frame[4] = out.length & 255;
-        frame.set(out, 5);
-        $done({ body: frame.buffer });
-      }).catch(function (e) { try{$notification.post('哔哩播放页','失败',String(e&&e.stack||e))}catch(x){} $done({}); });
+      var out = filterView(gunzip(raw.slice(5)));
+      try{$notification.post('哔哩播放页','过滤完成',String(raw.length)+'->'+String(out.length))}catch(e){}
+      var frame = new Uint8Array(5 + out.length);
+      frame[1] = (out.length >>> 24) & 255; frame[2] = (out.length >>> 16) & 255; frame[3] = (out.length >>> 8) & 255; frame[4] = out.length & 255;
+      frame.set(out, 5);
+      $done({ body: frame.buffer });
     } else $done({});
-  } catch (e) { $done({}); }
+  } catch (e) { try{$notification.post('哔哩播放页','失败',String(e&&e.stack||e))}catch(x){} $done({}); }
 } else if (typeof $request !== 'undefined' && typeof $done === 'function') {
   try {
     var _b = processBili($request.url, $response.body);
