@@ -102,7 +102,12 @@ function settingsPage(onlyFj) {
     + 'function setAll(v){document.querySelectorAll("input[data-k]").forEach(function(x){x.checked=!!v});save()}'
     + 'function setDef(){document.querySelectorAll("input[data-k]").forEach(function(x){x.checked=!!DEF[x.dataset.k]});save()}<\/script>';
 }
-if (typeof $request !== 'undefined' && ($request.url.includes('settings/yisa') || $request.url.includes('settings/jianfang'))) {
+if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/square') && hide('home_search_hot', true)) {
+  $httpClient.get({ url: $request.url, headers: $request.headers }, function (err, resp, data) {
+    try { $done({ response: { status: 200, headers: { 'Content-Type': 'application/json' }, body: processBili($request.url, data) } }); }
+    catch (e) { $done({}); }
+  });
+} else if (typeof $request !== 'undefined' && ($request.url.includes('settings/yisa') || $request.url.includes('settings/jianfang'))) {
   if ($request.method === 'POST') {
     try { $persistentStore.write($request.body || '{}', 'yisaBiliSw'); } catch (e) {}
     $done({ response: { status: 200, headers: { 'Content-Type': 'application/json' }, body: '{"ok":true}' } });
