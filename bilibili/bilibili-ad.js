@@ -1,3 +1,6 @@
+function gzipStore(d){var out=[31,139,8,0,0,0,0,0,0,255];var p=0;while(p<d.length||p===0){var n=Math.min(65535,d.length-p);var last=(p+n>=d.length)?1:0;out.push(last,n&255,(n>>8)&255,(~n)&255,((~n)>>8)&255);for(var i=0;i<n;i++)out.push(d[p+i]);p+=n;if(last)break}
+var crc=0xffffffff;for(var i=0;i<d.length;i++){crc^=d[i];for(var k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}crc=(crc^0xffffffff)>>>0;
+out.push(crc&255,(crc>>8)&255,(crc>>16)&255,(crc>>24)&255,d.length&255,(d.length>>8)&255,(d.length>>16)&255,(d.length>>24)&255);return new Uint8Array(out)}
 function inflateRaw(d){var p=0,b=0,n=0;function bits(c){while(n<c){b|=d[p++]<<n;n+=8}var v=b&((1<<c)-1);b>>=c;n-=c;return v}
 function huff(lens){var max=Math.max.apply(null,lens),cnt=new Array(max+1).fill(0);lens.forEach(function(l){if(l)cnt[l]++});var code=0,next=new Array(max+1).fill(0);for(var i=1;i<=max;i++){code=(code+cnt[i-1])<<1;next[i]=code}var map={};lens.forEach(function(l,s){if(l)map[l+':'+(next[l]++)]=s});return{max:max,map:map}}
 function dec(h){var code=0;for(var l=1;l<=h.max;l++){code=(code<<1)|bits(1);var s=h.map[l+':'+code];if(s!==undefined)return s}throw new Error('bad code')}
@@ -135,7 +138,7 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
     if (raw && raw.length > 5 && raw[0] === 1) {
       var out = filterView(gunzip(raw.slice(5)));
       
-      var frame = new Uint8Array(5 + out.length);
+      out = gzipStore(out); var frame = new Uint8Array(5 + out.length); frame[0]=1;
       frame[1] = (out.length >>> 24) & 255; frame[2] = (out.length >>> 16) & 255; frame[3] = (out.length >>> 8) & 255; frame[4] = out.length & 255;
       frame.set(out, 5);
       $done({ body: frame.buffer });
