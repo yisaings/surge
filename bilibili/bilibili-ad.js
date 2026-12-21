@@ -115,7 +115,7 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
   $done({ body: new Uint8Array([0,0,0,0,0]) });
 } else if (typeof $request !== 'undefined' && $request.url.includes('viewunite')) {
   try {
-    var raw = $response.body;
+    var raw = $response.body instanceof Uint8Array ? $response.body : new Uint8Array($response.body);
     if (raw && raw.length > 5 && raw[0] === 1) {
       var ds = new DecompressionStream('gzip');
       var stream = new Blob([raw.slice(5)]).stream().pipeThrough(ds);
