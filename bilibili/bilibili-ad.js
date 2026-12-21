@@ -77,7 +77,7 @@ function settingsPage() {
     + '.row:last-child{border-bottom:0}.t{font-size:16px}.s{color:#8e8e96;font-size:12px;margin-top:3px}'
     + '.sw{position:relative;width:52px;height:32px;flex:none}.sw input{opacity:0;width:0;height:0}.sw i{position:absolute;inset:0;background:#3a3a42;border-radius:32px;transition:.2s}'
     + '.sw i:before{content:"";position:absolute;width:28px;height:28px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s}'
-    + '.sw input:checked+i{background:#fb7299}.sw input:checked+i:before{transform:translateX(20px)}</style>'
+    + '.sw input:checked+i{background:#fb7299}.sw input:checked+i:before{transform:translateX(20px)}@media (prefers-color-scheme:light){body{background:#f2f2f7;color:#111}.card{background:#fff}.btns button{background:#fff;color:#111}.row{border-bottom-color:#e5e5ea}.s,.tip,h4{color:#8e8e93}.sw i{background:#e9e9eb}}</style>'
     + '<h2>精简开关</h2><div class="tip">修改后重启哔哩哔哩以确保全部生效</div>'
     + '<div class="btns"><button onclick="setAll(1)">一键勾选</button><button onclick="setAll(0)">全部取消</button><button onclick="setDef()">重置</button></div>'
     + '<h4>首页</h4><div class="card">' + home + '</div><h4>我的页</h4><div class="card">' + mine + '</div>'
