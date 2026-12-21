@@ -131,7 +131,7 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
     $done({ response: { status: 200, headers: { 'Content-Type': 'text/html;charset=utf-8' }, body: settingsPage($request.url.includes('settings/jianfang')) } });
   }
 } else if (typeof $request !== 'undefined' && $request.url.includes('Search/DefaultWords')) {
-  $done({ body: new Uint8Array([0,0,0,0,0]).buffer });
+  var hd2={};try{for(var k2 in $response.headers){if(k2.toLowerCase()!=='content-length')hd2[k2]=$response.headers[k2]}}catch(e){} $done({ body: new Uint8Array([0,0,0,0,0]).buffer, headers: hd2 });
 } else if (typeof $request !== 'undefined' && $request.url.includes('viewunite')) {
   try {
     var raw = $response.body instanceof Uint8Array ? $response.body : new Uint8Array($response.body);
@@ -141,7 +141,7 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
       out = gzipStore(out); var frame = new Uint8Array(5 + out.length); frame[0]=1;
       frame[1] = (out.length >>> 24) & 255; frame[2] = (out.length >>> 16) & 255; frame[3] = (out.length >>> 8) & 255; frame[4] = out.length & 255;
       frame.set(out, 5);
-      $done({ body: frame.buffer });
+      var hd={};try{for(var k in $response.headers){if(k.toLowerCase()!=='content-length')hd[k]=$response.headers[k]}}catch(e){} $done({ body: frame.buffer, headers: hd });
     } else $done({});
   } catch (e) { try{$notification.post('哔哩播放页','失败',String(e&&e.stack||e))}catch(x){} $done({}); }
 } else if (typeof $request !== 'undefined' && typeof $done === 'function') {
