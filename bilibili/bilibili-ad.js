@@ -102,7 +102,7 @@ function settingsPage(onlyFj) {
     + 'function setAll(v){document.querySelectorAll("input[data-k]").forEach(function(x){x.checked=!!v});save()}'
     + 'function setDef(){document.querySelectorAll("input[data-k]").forEach(function(x){x.checked=!!DEF[x.dataset.k]});save()}<\/script>';
 }
-if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/square') && hide('home_search_hot', true)) {
+if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/square') )) {
   $done({ response: { status: 200, headers: { 'Content-Type': 'application/json' }, body: '{"code":0,"message":"OK","data":[]}' } });
 } else if (typeof $request !== 'undefined' && ($request.url.includes('settings/yisa') || $request.url.includes('settings/jianfang'))) {
   if ($request.method === 'POST') {
@@ -426,5 +426,20 @@ function filterView(b){
     });
     return pbWrap(5,pbJoin(tabs));
   });
-  return pbJoin(top);
+  return deepFilter(pbJoin(top), 0);
+}
+function deepFilter(b, depth) {
+  if (depth > 6) return b;
+  var fs = pbFields(b);
+  var total = 0; fs.forEach(function (f) { total += f.raw.length; });
+  if (total !== b.length || !fs.length) return b;
+  var out = [];
+  fs.forEach(function (f) {
+    if (f.wt !== 2) { out.push(f.raw); return; }
+    var v = pbVal(null, f);
+    if (isPromoted(v)) return;
+    if (v.length > 1000) out.push(pbWrap(f.fn, deepFilter(v, depth + 1)));
+    else out.push(f.raw);
+  });
+  return pbJoin(out);
 }
