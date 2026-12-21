@@ -134,7 +134,7 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
     var raw = $response.body instanceof Uint8Array ? $response.body : new Uint8Array($response.body);
     if (raw && raw.length > 5 && raw[0] === 1) {
       var out = filterView(gunzip(raw.slice(5)));
-      try{$notification.post('哔哩播放页','过滤完成',String(raw.length)+'->'+String(out.length))}catch(e){}
+      
       var frame = new Uint8Array(5 + out.length);
       frame[1] = (out.length >>> 24) & 255; frame[2] = (out.length >>> 16) & 255; frame[3] = (out.length >>> 8) & 255; frame[4] = out.length & 255;
       frame.set(out, 5);
@@ -416,7 +416,7 @@ function pbWrap(fn,payload){var tag=fn*8+2,head=[];var t=tag;do{var x=t%128;t=Ma
 function pbJoin(parts){var n=0;parts.forEach(function(p){n+=p.length});var out=new Uint8Array(n),o=0;parts.forEach(function(p){out.set(p,o);o+=p.length});return out}
 function isPromoted(item){try{var f12=pbFields(item).filter(function(f){return f.fn===12})[0];if(!f12)return false;var v=pbVal(null,f12);if(v.length<200)return true;var f4=pbFields(v).filter(function(f){return f.fn===4})[0];return f4&&pbVal(null,f4).length>500}catch(e){return false}}
 function filterView(b){
-  var top=pbFields(b).filter(function(f){return f.fn!==7});
+  var top=pbFields(b).filter(function(f){return f.fn!==7&&!(f.fn===1&&isPromoted(pbVal(null,f)))});
   top=top.map(function(f){
     if(f.fn!==5)return f.raw;
     var tabs=pbFields(pbVal(null,f)).map(function(tab){
