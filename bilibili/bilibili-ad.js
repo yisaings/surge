@@ -408,7 +408,7 @@ function filterView(b){
       var tv=pbVal(null,tab);
       var parts=pbFields(tv).map(function(p){
         if(p.fn!==2)return p.raw;
-        var secs=pbFields(pbVal(null,p)).map(function(s){
+        var secs=pbFields(pbVal(null,p)).filter(function(s){return !/\u89c6\u9891\u63d0\u53ca/.test(String.fromCharCode.apply(null,pbVal(null,s)))}).map(function(s){
           if(s.fn!==2)return s.raw;
           var sv=pbVal(null,s);
           var sf=pbFields(sv);
