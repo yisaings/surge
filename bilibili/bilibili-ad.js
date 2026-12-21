@@ -434,7 +434,7 @@ function filterView(b){
           var typ=sf.filter(function(x){return x.fn===1&&x.wt===0})[0];
           var rel=sf.filter(function(x){return x.fn===22})[0];
           if(!rel)return s.raw;
-          var items=pbFields(pbVal(null,rel)).filter(function(it){return it.fn!==1||!isPromoted(pbVal(null,it))});
+          var items=pbFields(pbVal(null,rel)).filter(function(it){return it.fn!==1||!isAdItem(pbVal(null,it))});
           var newRel=pbWrap(22,pbJoin(items.map(function(it){return it.raw})));
           return pbWrap(2,pbJoin(sf.map(function(x){return x.fn===22?newRel:x.raw})));
         });
