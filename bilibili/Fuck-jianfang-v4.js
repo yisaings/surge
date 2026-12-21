@@ -10,6 +10,7 @@ if (typeof $argument !== 'undefined') {
     if (upMatch) upmasterName = decodeURIComponent(upMatch[1]).trim();
 }
 
+try { var _sw = JSON.parse($persistentStore.read('yisaBiliSw') || '{}'); if (_sw.fj_on === false) { $done({}); } else { if (_sw.fj_mode) mode = _sw.fj_mode; if (_sw.fj_up) upmasterName = _sw.fj_up; } } catch (e) {}
 // 切换模式或更换UP主时，自动清空旧缓存池，下拉刷新立即生效
 function safeParse(s, d) {
     try {
