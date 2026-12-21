@@ -236,7 +236,7 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
   try {
     var _b = processBili($request.url, $response.body);
     if ($request.url.includes('/x/v2/feed/index') && saved.fj_on !== false) {
-      fjMain(_b, $request.url).then(function (b2) { $done({ body: b2 }); }).catch(function () { $done({ body: _b }); });
+      Promise.resolve().then(function(){return fjMain(_b, $request.url)}).then(function (b2) { $done({ body: b2 }); }).catch(function () { $done({ body: _b }); });
     } else $done({ body: _b });
   } catch (e) { $done({}); }
 }
@@ -476,7 +476,7 @@ async function fjMain(body, reqUrl) {
 
         if (obj?.code === 0 && targetList) {
             let needCount = targetList.filter(card => card.goto === 'av').length;
-            try{$notification.post('茧房',mode+' pool='+videoPool.length+' need='+needCount,'')}catch(e){} if (videoPool.length < needCount + 30) {
+            if (videoPool.length < needCount + 30) {
                 await fillPool();
             }
 
