@@ -118,7 +118,7 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
     var raw = $response.body instanceof Uint8Array ? $response.body : new Uint8Array($response.body);
     if (raw && raw.length > 5 && raw[0] === 1) {
       var ds = new DecompressionStream('gzip');
-      var stream = new Blob([raw.slice(5).buffer]).stream().pipeThrough(ds);
+      var stream = new Response(raw.slice(5).buffer).body.pipeThrough(ds);
       new Response(stream).arrayBuffer().then(function (ab) {
         var out = filterView(new Uint8Array(ab)); try{$notification.post('哔哩播放页','过滤完成',String(raw.length)+'->'+String(out.length))}catch(e){}
         var frame = new Uint8Array(5 + out.length);
@@ -126,7 +126,7 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
         frame[1] = (out.length >>> 24) & 255; frame[2] = (out.length >>> 16) & 255; frame[3] = (out.length >>> 8) & 255; frame[4] = out.length & 255;
         frame.set(out, 5);
         $done({ body: frame.buffer });
-      }).catch(function (e) { try{$notification.post('哔哩播放页','失败',String(e))}catch(x){} $done({}); });
+      }).catch(function (e) { try{$notification.post('哔哩播放页','失败',String(e&&e.stack||e))}catch(x){} $done({}); });
     } else $done({});
   } catch (e) { $done({}); }
 } else if (typeof $request !== 'undefined' && typeof $done === 'function') {
