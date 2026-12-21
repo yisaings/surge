@@ -23,8 +23,8 @@ function processBili(url, body) {
       return JSON.stringify(j);
     }
     if (url.includes('/search/') && hide("home_search_hot", true) && j.data) {
-      ['list','trending','hotword','hot_word','square','default'].forEach(k => { if (Array.isArray(j.data[k])) j.data[k] = []; });
-      if (j.data.show_name !== undefined) j.data.show_name = '';
+      if (Array.isArray(j.data)) j.data = j.data.filter(x => x.type !== 'trending');
+      else ['list','trending','hotword','hot_word','square','default'].forEach(k => { if (Array.isArray(j.data[k])) j.data[k] = []; });
       return JSON.stringify(j);
     }
     if (url.includes('/x/resource/show/tab')) {
@@ -83,7 +83,7 @@ function settingsPage(onlyFj) {
     + '<div class="row"><div class="t">推送方式<div class="s">热门池=全站热门；跨分区=各分区轮着来；冷门优质=播放少但质量好的；每周必看=官方周榜；新号模式=像新号一样探索；UP主画像=按某个UP主的风格推</div></div><select id="fj_mode" style="font-size:15px;padding:8px;border-radius:10px;border:0;background:#26262c;color:inherit;flex:none">'
     + [['popular','热门池'],['crossregion','跨分区'],['niche','冷门优质'],['weekly','每周必看'],['fresh','新号模式'],['upmaster','UP主画像']].map(m => '<option value="' + m[0] + '"' + ((saved.fj_mode || 'popular') === m[0] ? ' selected' : '') + '>' + m[1] + '</option>').join('')
     + '</select></div>'
-    + '<div class="row"><div class="t">UP主名称<div class="s">只在推送方式选「UP主画像」时用：填一个UP主名字，首页就按他的视频风格推同类内容，其他方式不用填</div></div><input id="fj_up" value="' + (saved.fj_up || '老番茄') + '" style="width:110px;font-size:15px;padding:8px;border-radius:10px;border:0;background:#26262c;color:inherit;text-align:right;flex:none"></div></div>';
+    + '<div class="row"><div class="t">UP主名称<div class="s">只在推送方式选「UP主画像」时用：填一个UP主名字，首页就按他的视频风格推同类内容，其他方式不用填</div></div><input id="fj_up" value="' + (saved.fj_up || '') + '" style="width:110px;font-size:15px;padding:8px;border-radius:10px;border:0;background:#26262c;color:inherit;text-align:right;flex:none"></div></div>';
   return '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>'
     + '*{box-sizing:border-box}body{margin:0;background:#0f0f12;color:#f2f2f5;font-family:-apple-system,BlinkMacSystemFont;padding:18px 14px 40px}'
     + 'h2{text-align:center;font-size:18px;margin:4px 0 4px}.tip{text-align:center;color:#8e8e96;font-size:12px;margin-bottom:16px}'
@@ -121,7 +121,7 @@ if (typeof $request !== 'undefined' && ($request.url.includes('settings/yisa') |
 // ==================== [Fuck茧房] 官方原版纯净满血版 (Web + iPhone + iPad) ====================
 
 let mode = 'popular';
-let upmasterName = '老番茄';
+let upmasterName = '';
 
 if (typeof $argument !== 'undefined') {
     let modeMatch = $argument.match(/mode=([a-z]+)/);
