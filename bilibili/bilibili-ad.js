@@ -17,8 +17,9 @@ function processBili(url, body) {
     }
     if (url.includes('/x/v2/feed/index')) {
       if (j.data && Array.isArray(j.data.items)) {
-        j.data.items = j.data.items.filter(it => { const ct = it.card_type || ''; if (hide("home_banner", true) && (ct.indexOf('banner') !== -1 || ct.indexOf('ad') !== -1 || ct.indexOf('large') !== -1)) return false; if (it.ad_info) return false; if (hide("home_feed_live", true) && (it.goto === 'live' || ct.indexOf('live') !== -1)) return false; return true; });
+        j.data.items = j.data.items.filter(it => { const ct = it.card_type || ''; if (hide("home_banner", true) && (ct.indexOf('banner') !== -1 || ct.indexOf('ad') !== -1 || ct.indexOf('large') !== -1)) return false; if (it.ad_info) return false; if (hide("home_banner", true) && (it.goto === 'banner' || it.goto === 'ad')) return false; if (hide("home_feed_live", true) && (it.goto === 'live' || ct.indexOf('live') !== -1)) return false; return true; });
       }
+      if (hide("home_banner", true) && j.data) { delete j.data.banner; delete j.data.banners; }
       return JSON.stringify(j);
     }
     if (url.includes('/x/resource/show/tab')) {
@@ -30,7 +31,7 @@ function processBili(url, body) {
         if (hide("home_hot", false) && Array.isArray(j.data.tab)) j.data.tab = j.data.tab.filter(x => x.name !== '热门');
         const TABSW = { home_tab_anime: '动画', home_tab_movie: '影视', home_tab_gala: '跨年晚会', home_tab_new: '新征程' };
         for (const k in TABSW) if (hide(k, false) && Array.isArray(j.data.tab)) j.data.tab = j.data.tab.filter(x => x.name !== TABSW[k]);
-        if (hide("home_tab_other", false) && Array.isArray(j.data.tab)) j.data.tab = j.data.tab.filter(x => ['推荐','直播','热门'].indexOf(x.name) !== -1);
+        if (hide("home_tab_other", false) && Array.isArray(j.data.tab)) j.data.tab = j.data.tab.filter(x => ['推荐','直播','热门','动画','影视'].indexOf(x.name) !== -1);
       }
       return JSON.stringify(j);
     }
@@ -89,7 +90,7 @@ function settingsPage(onlyFj) {
     + '<div class="row"><div class="t">推送方式</div><select id="fj_mode" style="font-size:15px;padding:8px;border-radius:10px;border:0;background:#26262c;color:inherit">'
     + [['popular','热门池'],['crossregion','跨分区'],['niche','冷门优质'],['weekly','每周必看'],['fresh','新号模式'],['upmaster','UP主画像']].map(m => '<option value="' + m[0] + '"' + ((saved.fj_mode || 'popular') === m[0] ? ' selected' : '') + '>' + m[1] + '</option>').join('')
     + '</select></div><div class="row"><div class="t">UP主名称<div class="s">推送方式选 UP主画像时生效</div></div><input id="fj_up" value="' + (saved.fj_up || '老番茄') + '" style="width:110px;font-size:15px;padding:8px;border-radius:10px;border:0;background:#26262c;color:inherit;text-align:right"></div></div>'
-    + '<script>var DEF=' + defs + ';function save(){var o={};document.querySelectorAll("input[data-k]").forEach(function(x){o[x.dataset.k]=x.checked});o.fj_on=document.getElementById("fj_on").checked;o.fj_mode=document.getElementById("fj_mode").value;o.fj_up=document.getElementById("fj_up").value;fetch(location.href,{method:"POST",body:JSON.stringify(o)})}'
+    + '<script>var DEF=' + defs + ';function save(){var o=JSON.parse(JSON.stringify(" + JSON.stringify(saved) + "));document.querySelectorAll("input[data-k]").forEach(function(x){o[x.dataset.k]=x.checked});o.fj_on=document.getElementById("fj_on").checked;o.fj_mode=document.getElementById("fj_mode").value;o.fj_up=document.getElementById("fj_up").value;fetch(location.href,{method:"POST",body:JSON.stringify(o)})}'
     + 'document.querySelectorAll("input,select").forEach(function(c){c.onchange=save});'
     + 'function setAll(v){document.querySelectorAll("input[data-k]").forEach(function(x){x.checked=!!v});save()}'
     + 'function setDef(){document.querySelectorAll("input[data-k]").forEach(function(x){x.checked=!!DEF[x.dataset.k]});save()}<\/script>';
