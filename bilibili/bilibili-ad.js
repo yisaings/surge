@@ -50,7 +50,7 @@ function processBili(url, body) {
         const more = (j.data.sections_v2 || []).find(s => s.title === '更多服务') || (j.data.sections_v2 || [])[0];
         if (more && Array.isArray(more.items) && !more.items.some(i => i.title === '精简开关')) {
           const idx = more.items.findIndex(i => i.title === '设置');
-          more.items.splice(idx < 0 ? more.items.length : idx + 1, 0, { id: 129515499, title: '精简开关', icon: 'http://i0.hdslb.com/bfs/archive/7ca840cf1d887a45ee1ef441ab57845bf26ef5fa.png', uri: 'bilibili://web/general?url=' + encodeURIComponent('https://app.bilibili.com/settings/yisa'), common_op_item: {} });
+          more.items.splice(idx < 0 ? more.items.length : idx + 1, 0, { id: 129515499, title: '精简开关', icon: 'https://raw.githubusercontent.com/yisaings/surge/main/bilibili/icon-wrench.png', uri: 'bilibili://web/general?url=' + encodeURIComponent('https://app.bilibili.com/settings/yisa'), common_op_item: {} });
         }
       return JSON.stringify(j);
     }
@@ -81,10 +81,14 @@ function settingsPage() {
     + '<h2>精简开关</h2><div class="tip">修改后重启哔哩哔哩以确保全部生效</div>'
     + '<div class="btns"><button onclick="setAll(1)">一键勾选</button><button onclick="setAll(0)">全部取消</button><button onclick="setDef()">重置</button></div>'
     + '<h4>首页</h4><div class="card">' + home + '</div><h4>我的页</h4><div class="card">' + mine + '</div>'
-    + '<script>var DEF=' + defs + ';function save(){var o={};document.querySelectorAll("input").forEach(function(x){o[x.dataset.k]=x.checked});fetch(location.href,{method:"POST",body:JSON.stringify(o)})}'
-    + 'document.querySelectorAll("input").forEach(function(c){c.onchange=save});'
-    + 'function setAll(v){document.querySelectorAll("input").forEach(function(x){x.checked=!!v});save()}'
-    + 'function setDef(){document.querySelectorAll("input").forEach(function(x){x.checked=!!DEF[x.dataset.k]});save()}<\/script>';
+    + '<h4>茧房推送</h4><div class="card"><div class="row"><div class="t">茧房<div class="s">按所选方式替换首页推送</div></div><label class="sw"><input type="checkbox" id="fj_on"' + (saved.fj_on === false ? '' : ' checked') + '><i></i></label></div>'
+    + '<div class="row"><div class="t">推送方式</div><select id="fj_mode" style="font-size:15px;padding:8px;border-radius:10px;border:0;background:#26262c;color:inherit">'
+    + [['popular','热门池'],['crossregion','跨分区'],['niche','冷门优质'],['weekly','每周必看'],['fresh','新号模式'],['upmaster','UP主画像']].map(m => '<option value="' + m[0] + '"' + ((saved.fj_mode || 'popular') === m[0] ? ' selected' : '') + '>' + m[1] + '</option>').join('')
+    + '</select></div><div class="row"><div class="t">UP主名称<div class="s">推送方式选 UP主画像时生效</div></div><input id="fj_up" value="' + (saved.fj_up || '老番茄') + '" style="width:110px;font-size:15px;padding:8px;border-radius:10px;border:0;background:#26262c;color:inherit;text-align:right"></div></div>'
+    + '<script>var DEF=' + defs + ';function save(){var o={};document.querySelectorAll("input[data-k]").forEach(function(x){o[x.dataset.k]=x.checked});o.fj_on=document.getElementById("fj_on").checked;o.fj_mode=document.getElementById("fj_mode").value;o.fj_up=document.getElementById("fj_up").value;fetch(location.href,{method:"POST",body:JSON.stringify(o)})}'
+    + 'document.querySelectorAll("input,select").forEach(function(c){c.onchange=save});'
+    + 'function setAll(v){document.querySelectorAll("input[data-k]").forEach(function(x){x.checked=!!v});save()}'
+    + 'function setDef(){document.querySelectorAll("input[data-k]").forEach(function(x){x.checked=!!DEF[x.dataset.k]});save()}<\/script>';
 }
 if (typeof $request !== 'undefined' && $request.url.includes('settings/yisa')) {
   if ($request.method === 'POST') {
