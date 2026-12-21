@@ -112,7 +112,7 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
     $done({ response: { status: 200, headers: { 'Content-Type': 'text/html;charset=utf-8' }, body: settingsPage($request.url.includes('settings/jianfang')) } });
   }
 } else if (typeof $request !== 'undefined' && $request.url.includes('Search/DefaultWords')) {
-  $done({ body: new Uint8Array([0,0,0,0,0]) });
+  $done({ body: new Uint8Array([0,0,0,0,0]).buffer });
 } else if (typeof $request !== 'undefined' && $request.url.includes('viewunite')) {
   try {
     var raw = $response.body instanceof Uint8Array ? $response.body : new Uint8Array($response.body);
@@ -125,7 +125,7 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
         frame[0] = 0;
         frame[1] = (out.length >>> 24) & 255; frame[2] = (out.length >>> 16) & 255; frame[3] = (out.length >>> 8) & 255; frame[4] = out.length & 255;
         frame.set(out, 5);
-        $done({ body: frame });
+        $done({ body: frame.buffer });
       }).catch(function (e) { try{$notification.post('哔哩播放页','失败',String(e))}catch(x){} $done({}); });
     } else $done({});
   } catch (e) { $done({}); }
