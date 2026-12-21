@@ -11,10 +11,22 @@ if (url.includes("yisa-clean-settings")) {
     $done({ response: { status: 200, headers: { "Content-Type": "application/json" }, body: "{\"ok\":true}" } });
   } else {
     const cur = { home: on("home"), banner: on("banner"), capsule: on("capsule") };
-    const html = "<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>精简开关</title><style>body{font-family:-apple-system;margin:0;padding:20px;background:#f5f5f7}.row{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-size:16px}input{width:52px;height:32px}</style></head><body><h2>阿里云盘精简开关</h2>" +
-      [["home","首页介绍卡/签到卡"],["banner","备份横幅/通知"],["capsule","SVIP 胶囊"]].map(([k,label]) =>
-        `<div class=row><span>${label}</span><input type=checkbox id=${k} ${cur[k]?"checked":""} onchange=save()></div>`).join("") +
-      "<p style='color:#888'>开=隐藏，改完重启 App 生效</p><script>function save(){var o={};['home','banner','capsule'].forEach(function(k){o[k]=document.getElementById(k).checked});fetch(location.href,{method:'POST',body:JSON.stringify(o)})}</script></body></html>";
+    const rows = [["home","首页介绍卡/签到卡"],["banner","备份横幅/通知"],["capsule","SVIP 胶囊"]].map(([k,label]) =>
+      '<div class="row"><div class="t">' + label + '<div class="s">隐藏' + label + '</div></div><label class="sw"><input type="checkbox" id="' + k + '"' + (cur[k] ? " checked" : "") + ' onchange="save()"><i></i></label></div>').join("");
+    const html = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>'
+      + '*{box-sizing:border-box}body{margin:0;background:#0f0f12;color:#f2f2f5;font-family:-apple-system;padding:18px 14px 40px}'
+      + 'h2{text-align:center;font-size:18px;margin:4px 0}.tip{text-align:center;color:#8e8e96;font-size:12px;margin-bottom:16px}'
+      + '.btns{display:flex;gap:10px;margin-bottom:20px}.btns button{flex:1;background:#26262c;color:#f2f2f5;border:0;border-radius:12px;padding:13px 0;font-size:15px}'
+      + '.card{background:#1c1c21;border-radius:16px;padding:2px 16px}.row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid #2a2a31}'
+      + '.row:last-child{border-bottom:0}.t{font-size:16px}.s{color:#8e8e96;font-size:12px;margin-top:3px}'
+      + '.sw{position:relative;width:52px;height:32px;flex:none}.sw input{opacity:0;width:0;height:0}.sw i{position:absolute;inset:0;background:#3a3a42;border-radius:32px;transition:.2s}'
+      + '.sw i:before{content:"";position:absolute;width:28px;height:28px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s}'
+      + '.sw input:checked+i{background:#34c759}.sw input:checked+i:before{transform:translateX(20px)}</style>'
+      + '<h2>精简开关</h2><div class="tip">修改后重启阿里云盘以确保全部生效</div>'
+      + '<div class="btns"><button onclick="setAll(1)">一键勾选</button><button onclick="setAll(0)">全部取消</button><button onclick="setAll(1)">重置</button></div>'
+      + '<div class="card">' + rows + '</div>'
+      + '<script>function save(){var o={};["home","banner","capsule"].forEach(function(k){o[k]=document.getElementById(k).checked});fetch(location.href,{method:"POST",body:JSON.stringify(o)})}'
+      + 'function setAll(v){["home","banner","capsule"].forEach(function(k){document.getElementById(k).checked=!!v});save()}<\/script>';
     $done({ response: { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" }, body: html } });
   }
 } else {
