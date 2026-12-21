@@ -476,7 +476,7 @@ async function fjMain(body, reqUrl) {
 
         if (obj?.code === 0 && targetList) {
             let needCount = targetList.filter(card => card.goto === 'av').length;
-            if (videoPool.length < needCount + 30) {
+            try{$notification.post('茧房',mode+' pool='+videoPool.length+' need='+needCount,'')}catch(e){} if (videoPool.length < needCount + 30) {
                 await fillPool();
             }
 
