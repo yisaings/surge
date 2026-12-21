@@ -172,7 +172,7 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
       out = gzipDeflate(out); var frame = new Uint8Array(5 + out.length); frame[0]=1;
       frame[1] = (out.length >>> 24) & 255; frame[2] = (out.length >>> 16) & 255; frame[3] = (out.length >>> 8) & 255; frame[4] = out.length & 255;
       frame.set(out, 5);
-      var hd={};try{for(var k in $response.headers){if(k.toLowerCase()!=='content-length')hd[k]=$response.headers[k]}}catch(e){} $done({ body: frame.buffer, headers: hd });
+      try{$notification.post('哔哩播放页','v53 '+raw.length+'->'+frame.length,'')}catch(e){} var hd={};try{for(var k in $response.headers){if(k.toLowerCase()!=='content-length')hd[k]=$response.headers[k]}}catch(e){} $done({ body: frame.buffer, headers: hd });
     } else $done({});
   } catch (e) { try{$notification.post('哔哩播放页','失败',String(e&&e.stack||e))}catch(x){} $done({}); }
 } else if (typeof $request !== 'undefined' && typeof $done === 'function') {
