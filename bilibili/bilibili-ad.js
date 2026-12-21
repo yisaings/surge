@@ -224,7 +224,7 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
   try {
     var raw = $response.body instanceof Uint8Array ? $response.body : new Uint8Array($response.body);
     if (raw && raw.length > 5 && raw[0] === 1) {
-      var out = filterView(gunzip(raw.slice(5)));
+      var out = filterView(pako.ungzip(raw.slice(5)));
       
       out = pako.gzip(out); var frame = new Uint8Array(5 + out.length); frame[0]=1;
       frame[1] = (out.length >>> 24) & 255; frame[2] = (out.length >>> 16) & 255; frame[3] = (out.length >>> 8) & 255; frame[4] = out.length & 255;
