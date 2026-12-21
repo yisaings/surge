@@ -109,6 +109,22 @@ if (typeof $request !== 'undefined' && ($request.url.includes('settings/yisa') |
   } else {
     $done({ response: { status: 200, headers: { 'Content-Type': 'text/html;charset=utf-8' }, body: settingsPage($request.url.includes('settings/jianfang')) } });
   }
+} else if (typeof $request !== 'undefined' && $request.url.includes('viewunite')) {
+  try {
+    var raw = $response.body;
+    if (raw && raw.length > 5 && raw[0] === 1) {
+      var ds = new DecompressionStream('gzip');
+      var stream = new Blob([raw.slice(5)]).stream().pipeThrough(ds);
+      new Response(stream).arrayBuffer().then(function (ab) {
+        var out = filterView(new Uint8Array(ab));
+        var frame = new Uint8Array(5 + out.length);
+        frame[0] = 0;
+        frame[1] = (out.length >>> 24) & 255; frame[2] = (out.length >>> 16) & 255; frame[3] = (out.length >>> 8) & 255; frame[4] = out.length & 255;
+        frame.set(out, 5);
+        $done({ body: frame });
+      }).catch(function () { $done({}); });
+    } else $done({});
+  } catch (e) { $done({}); }
 } else if (typeof $request !== 'undefined' && typeof $done === 'function') {
   try {
     var _b = processBili($request.url, $response.body);
@@ -378,3 +394,35 @@ async function fjMain(body, reqUrl) {
 }
 
 
+function pbFields(b){var out=[],i=0;function vi(){var r=0,s=0;while(true){var x=b[i++];r+=(x&127)*Math.pow(2,s);if(x<128)return r;s+=7}}while(i<b.length){var st=i,tag=vi(),fn=Math.floor(tag/8),wt=tag%8;if(wt===0){vi()}else if(wt===2){var ln=vi();i+=ln}else if(wt===5){i+=4}else if(wt===1){i+=8}else break;out.push({fn:fn,wt:wt,raw:b.slice(st,i),valStart:st})}return out}
+function pbVal(b,f){var i=0;function vi(){var r=0,s=0;while(true){var x=f.raw[i++];r+=(x&127)*Math.pow(2,s);if(x<128)return r;s+=7}}vi();if(f.wt===2){var ln=vi();return f.raw.slice(i,i+ln)}return null}
+function pbWrap(fn,payload){var tag=fn*8+2,head=[];var t=tag;do{var x=t%128;t=Math.floor(t/128);head.push(t?x+128:x)}while(t);var ln=payload.length;do{var y=ln%128;ln=Math.floor(ln/128);head.push(ln?y+128:y)}while(ln);var out=new Uint8Array(head.length+payload.length);out.set(head);out.set(payload,head.length);return out}
+function pbJoin(parts){var n=0;parts.forEach(function(p){n+=p.length});var out=new Uint8Array(n),o=0;parts.forEach(function(p){out.set(p,o);o+=p.length});return out}
+function isPromoted(item){try{var f12=pbFields(item).filter(function(f){return f.fn===12})[0];if(!f12)return false;var v=pbVal(null,f12);if(v.length<200)return true;var f4=pbFields(v).filter(function(f){return f.fn===4})[0];return f4&&pbVal(null,f4).length>2000}catch(e){return false}}
+function filterView(b){
+  var top=pbFields(b).filter(function(f){return f.fn!==7});
+  top=top.map(function(f){
+    if(f.fn!==5)return f.raw;
+    var tabs=pbFields(pbVal(null,f)).map(function(tab){
+      var tv=pbVal(null,tab);
+      var parts=pbFields(tv).map(function(p){
+        if(p.fn!==2)return p.raw;
+        var secs=pbFields(pbVal(null,p)).map(function(s){
+          if(s.fn!==2)return s.raw;
+          var sv=pbVal(null,s);
+          var sf=pbFields(sv);
+          var typ=sf.filter(function(x){return x.fn===1&&x.wt===0})[0];
+          var rel=sf.filter(function(x){return x.fn===22})[0];
+          if(!rel)return s.raw;
+          var items=pbFields(pbVal(null,rel)).filter(function(it){return it.fn!==1||!isPromoted(pbVal(null,it))});
+          var newRel=pbWrap(22,pbJoin(items.map(function(it){return it.raw})));
+          return pbWrap(2,pbJoin(sf.map(function(x){return x.fn===22?newRel:x.raw})));
+        });
+        return pbWrap(2,pbJoin(secs));
+      });
+      return pbWrap(tab.fn,pbJoin(parts));
+    });
+    return pbWrap(5,pbJoin(tabs));
+  });
+  return pbJoin(top);
+}
