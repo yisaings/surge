@@ -54,7 +54,7 @@ function processBili(url, body) {
         if (more && Array.isArray(more.items) && !more.items.some(i => i.title === '精简开关')) {
           const idx = more.items.findIndex(i => i.title === '设置');
           more.items.splice(idx < 0 ? more.items.length : idx + 1, 0, { id: 129515499, title: '精简开关', icon: 'https://raw.githubusercontent.com/yisaings/surge/main/bilibili/icon-wrench.png', uri: 'bilibili://web/general?url=' + encodeURIComponent('https://app.bilibili.com/settings/yisa'), common_op_item: {} });
-          more.items.splice((idx < 0 ? more.items.length : idx + 1) + 1, 0, { id: 129515500, title: '茧房开关', icon: 'https://raw.githubusercontent.com/yisaings/surge/main/bilibili/icon-wrench.png', uri: 'bilibili://web/general?url=' + encodeURIComponent('https://app.bilibili.com/settings/jianfang'), common_op_item: {} });
+          more.items.splice((idx < 0 ? more.items.length : idx + 1) + 1, 0, { id: 129515500, title: '茧房开关', icon: 'https://raw.githubusercontent.com/yisaings/surge/main/bilibili/icon-target.png', uri: 'bilibili://web/general?url=' + encodeURIComponent('https://app.bilibili.com/settings/jianfang'), common_op_item: {} });
         }
       return JSON.stringify(j);
     }
@@ -67,7 +67,7 @@ function processBili(url, body) {
 }
 const LABELS = { home_splash:'开屏', home_banner:'首页大图', home_game:'右上游戏图标', home_mall:'底栏会员购', home_publish:'底栏发布加号', home_live:'顶栏直播', home_hot:'顶栏热门', home_popup:'推送弹窗', home_feed_live:'首页直播推送', home_tab_anime:'顶栏动画', home_tab_movie:'顶栏影视', home_tab_gala:'顶栏跨年晚会', home_tab_new:'顶栏新征程', home_tab_other:'顶栏其他分区', mine_vip:'大会员横幅', mine_creative:'创作中心整区', mine_service:'我的服务整区', mine_more:'更多服务整区', mine_miniapp:'在用小程序', mine_course:'我的课程', mine_freeflow:'看视频免流量', mine_dress:'个性装扮', mine_wallet:'我的钱包', mine_game:'游戏中心', mine_mallorder:'会员购订单', mine_live:'我的直播', mine_bihuo:'必火推广', mine_community:'社区中心', mine_workshop:'工房', mine_energy:'能量加油站', mine_report:'年度报告' };
 const DEF = { home_splash:true, home_banner:true, home_game:true, home_mall:true, home_popup:true, home_feed_live:true };
-function settingsPage() {
+function settingsPage(onlyFj) {
   const row = k => '<div class="row"><div class="t">' + LABELS[k] + '<div class="s">隐藏' + LABELS[k] + '</div></div><label class="sw"><input type="checkbox" data-k="' + k + '"' + (hide(k, !!DEF[k]) ? ' checked' : '') + '><i></i></label></div>';
   const home = Object.keys(LABELS).filter(k => k.indexOf('home_') === 0).map(row).join('');
   const mine = Object.keys(LABELS).filter(k => k.indexOf('mine_') === 0).map(row).join('');
@@ -99,7 +99,7 @@ if (typeof $request !== 'undefined' && ($request.url.includes('settings/yisa') |
     try { $persistentStore.write($request.body || '{}', 'yisaBiliSw'); } catch (e) {}
     $done({ response: { status: 200, headers: { 'Content-Type': 'application/json' }, body: '{"ok":true}' } });
   } else {
-    $done({ response: { status: 200, headers: { 'Content-Type': 'text/html;charset=utf-8' }, body: settingsPage() } });
+    $done({ response: { status: 200, headers: { 'Content-Type': 'text/html;charset=utf-8' }, body: settingsPage($request.url.includes('settings/jianfang')) } });
   }
 } else if (typeof $request !== 'undefined' && typeof $done === 'function') {
   try { $done({ body: processBili($request.url, $response.body) }); } catch (e) { $done({}); }
