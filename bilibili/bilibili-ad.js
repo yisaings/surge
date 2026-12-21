@@ -22,6 +22,11 @@ function processBili(url, body) {
       if (hide("home_banner", true) && j.data) { delete j.data.banner; delete j.data.banners; }
       return JSON.stringify(j);
     }
+    if (url.includes('/search/') && hide("home_search_hot", true) && j.data) {
+      ['list','trending','hotword','hot_word','square','default'].forEach(k => { if (Array.isArray(j.data[k])) j.data[k] = []; });
+      if (j.data.show_name !== undefined) j.data.show_name = '';
+      return JSON.stringify(j);
+    }
     if (url.includes('/x/resource/show/tab')) {
       if (j.data) {
         if (hide("home_game", true) && Array.isArray(j.data.top)) j.data.top = j.data.top.filter(x => x.name !== '游戏中心');
@@ -66,31 +71,33 @@ function processBili(url, body) {
   } catch (e) {}
   return body;
 }
-const LABELS = { home_splash:'开屏', home_banner:'首页大图', home_game:'右上游戏图标', home_mall:'底栏会员购', home_publish:'底栏发布加号', home_live:'顶栏直播', home_hot:'顶栏热门', home_popup:'推送弹窗', home_feed_live:'首页直播推送', home_tab_anime:'顶栏动画', home_tab_movie:'顶栏影视', home_tab_gala:'顶栏跨年晚会', home_tab_new:'顶栏新征程', home_tab_other:'顶栏其他分区', mine_vip:'大会员横幅', mine_creative:'创作中心整区', mine_service:'我的服务整区', mine_more:'更多服务整区', mine_miniapp:'在用小程序', mine_course:'我的课程', mine_freeflow:'看视频免流量', mine_dress:'个性装扮', mine_wallet:'我的钱包', mine_game:'游戏中心', mine_mallorder:'会员购订单', mine_live:'我的直播', mine_bihuo:'必火推广', mine_community:'社区中心', mine_workshop:'工房', mine_energy:'能量加油站', mine_report:'年度报告' };
-const DEF = { home_splash:true, home_banner:true, home_game:true, home_mall:true, home_popup:true, home_feed_live:true };
+const LABELS = { home_splash:'开屏', home_banner:'首页大图', home_game:'右上游戏图标', home_mall:'底栏会员购', home_publish:'底栏发布加号', home_live:'顶栏直播', home_hot:'顶栏热门', home_popup:'推送弹窗', home_feed_live:'首页直播推送', home_search_hot:'搜索热词/热搜', home_tab_anime:'顶栏动画', home_tab_movie:'顶栏影视', home_tab_gala:'顶栏跨年晚会', home_tab_new:'顶栏新征程', home_tab_other:'顶栏其他分区', mine_vip:'大会员横幅', mine_creative:'创作中心整区', mine_service:'我的服务整区', mine_more:'更多服务整区', mine_miniapp:'在用小程序', mine_course:'我的课程', mine_freeflow:'看视频免流量', mine_dress:'个性装扮', mine_wallet:'我的钱包', mine_game:'游戏中心', mine_mallorder:'会员购订单', mine_live:'我的直播', mine_bihuo:'必火推广', mine_community:'社区中心', mine_workshop:'工房', mine_energy:'能量加油站', mine_report:'年度报告' };
+const DEF = { home_splash:true, home_banner:true, home_game:true, home_mall:true, home_popup:true, home_feed_live:true, home_search_hot:true };
 function settingsPage(onlyFj) {
   const row = k => '<div class="row"><div class="t">' + LABELS[k] + '<div class="s">隐藏' + LABELS[k] + '</div></div><label class="sw"><input type="checkbox" data-k="' + k + '"' + (hide(k, !!DEF[k]) ? ' checked' : '') + '><i></i></label></div>';
   const home = Object.keys(LABELS).filter(k => k.indexOf('home_') === 0).map(row).join('');
   const mine = Object.keys(LABELS).filter(k => k.indexOf('mine_') === 0).map(row).join('');
   const defs = JSON.stringify(DEF);
+  const fj = '<h4>茧房推送</h4><div class="card">'
+    + '<div class="row"><div class="t">茧房<div class="s">打开后首页推送换成下面选的方式，不再按你的观看习惯推</div></div><label class="sw"><input type="checkbox" id="fj_on"' + (saved.fj_on === false ? '' : ' checked') + '><i></i></label></div>'
+    + '<div class="row"><div class="t">推送方式<div class="s">热门池=全站热门；跨分区=各分区轮着来；冷门优质=播放少但质量好的；每周必看=官方周榜；新号模式=像新号一样探索；UP主画像=按某个UP主的风格推</div></div><select id="fj_mode" style="font-size:15px;padding:8px;border-radius:10px;border:0;background:#26262c;color:inherit;flex:none">'
+    + [['popular','热门池'],['crossregion','跨分区'],['niche','冷门优质'],['weekly','每周必看'],['fresh','新号模式'],['upmaster','UP主画像']].map(m => '<option value="' + m[0] + '"' + ((saved.fj_mode || 'popular') === m[0] ? ' selected' : '') + '>' + m[1] + '</option>').join('')
+    + '</select></div>'
+    + '<div class="row"><div class="t">UP主名称<div class="s">只在推送方式选「UP主画像」时用：填一个UP主名字，首页就按他的视频风格推同类内容，其他方式不用填</div></div><input id="fj_up" value="' + (saved.fj_up || '老番茄') + '" style="width:110px;font-size:15px;padding:8px;border-radius:10px;border:0;background:#26262c;color:inherit;text-align:right;flex:none"></div></div>';
   return '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>'
     + '*{box-sizing:border-box}body{margin:0;background:#0f0f12;color:#f2f2f5;font-family:-apple-system,BlinkMacSystemFont;padding:18px 14px 40px}'
     + 'h2{text-align:center;font-size:18px;margin:4px 0 4px}.tip{text-align:center;color:#8e8e96;font-size:12px;margin-bottom:16px}'
     + '.btns{display:flex;gap:10px;margin-bottom:20px}.btns button{flex:1;background:#26262c;color:#f2f2f5;border:0;border-radius:12px;padding:13px 0;font-size:15px}'
-    + '.btns button:active{background:#33333b}h4{color:#8e8e96;font-size:13px;font-weight:400;margin:18px 4px 8px}'
-    + '.card{background:#1c1c21;border-radius:16px;padding:2px 16px}.row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid #2a2a31}'
-    + '.row:last-child{border-bottom:0}.t{font-size:16px}.s{color:#8e8e96;font-size:12px;margin-top:3px}'
+    + 'h4{color:#8e8e96;font-size:13px;font-weight:400;margin:18px 4px 8px}'
+    + '.card{background:#1c1c21;border-radius:16px;padding:2px 16px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #2a2a31}'
+    + '.row:last-child{border-bottom:0}.t{font-size:16px}.s{color:#8e8e96;font-size:12px;margin-top:3px;line-height:1.5}'
     + '.sw{position:relative;width:52px;height:32px;flex:none}.sw input{opacity:0;width:0;height:0}.sw i{position:absolute;inset:0;background:#3a3a42;border-radius:32px;transition:.2s}'
     + '.sw i:before{content:"";position:absolute;width:28px;height:28px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s}'
-    + '.sw input:checked+i{background:#fb7299}.sw input:checked+i:before{transform:translateX(20px)}@media (prefers-color-scheme:light){body{background:#f2f2f7;color:#111}.card{background:#fff}.btns button{background:#fff;color:#111}.row{border-bottom-color:#e5e5ea}.s,.tip,h4{color:#8e8e93}.sw i{background:#e9e9eb}}</style>'
-    + '<h2>精简开关</h2><div class="tip">修改后重启哔哩哔哩以确保全部生效</div>'
-    + (onlyFj ? '' : '<div class="btns"><button onclick="setAll(1)">一键勾选</button><button onclick="setAll(0)">全部取消</button><button onclick="setDef()">重置</button></div>'
-    + '<h4>首页</h4><div class="card">' + home + '</div><h4>我的页</h4><div class="card">' + mine + '</div>')
-    + '<h4>茧房推送</h4><div class="card"><div class="row"><div class="t">茧房<div class="s">按所选方式替换首页推送</div></div><label class="sw"><input type="checkbox" id="fj_on"' + (saved.fj_on === false ? '' : ' checked') + '><i></i></label></div>'
-    + '<div class="row"><div class="t">推送方式</div><select id="fj_mode" style="font-size:15px;padding:8px;border-radius:10px;border:0;background:#26262c;color:inherit">'
-    + [['popular','热门池'],['crossregion','跨分区'],['niche','冷门优质'],['weekly','每周必看'],['fresh','新号模式'],['upmaster','UP主画像']].map(m => '<option value="' + m[0] + '"' + ((saved.fj_mode || 'popular') === m[0] ? ' selected' : '') + '>' + m[1] + '</option>').join('')
-    + '</select></div><div class="row"><div class="t">UP主名称<div class="s">推送方式选 UP主画像时生效</div></div><input id="fj_up" value="' + (saved.fj_up || '老番茄') + '" style="width:110px;font-size:15px;padding:8px;border-radius:10px;border:0;background:#26262c;color:inherit;text-align:right"></div></div>'
-    + '<script>var DEF=' + defs + ';function save(){var o=' + JSON.stringify(saved) + ';document.querySelectorAll("input[data-k]").forEach(function(x){o[x.dataset.k]=x.checked});o.fj_on=document.getElementById("fj_on").checked;o.fj_mode=document.getElementById("fj_mode").value;o.fj_up=document.getElementById("fj_up").value;fetch(location.href,{method:"POST",body:JSON.stringify(o)})}'
+    + '.sw input:checked+i{background:#fb7299}.sw input:checked+i:before{transform:translateX(20px)}'
+    + '@media (prefers-color-scheme:light){body{background:#f2f2f7;color:#111}.card{background:#fff}.btns button{background:#fff;color:#111}.row{border-bottom-color:#e5e5ea}.s,.tip,h4{color:#8e8e93}.sw i{background:#e9e9eb}select,input{background:#f2f2f7!important}}</style>'
+    + '<h2>' + (onlyFj ? '茧房开关' : '精简开关') + '</h2><div class="tip">修改后重启哔哩哔哩以确保全部生效</div>'
+    + (onlyFj ? fj : '<div class="btns"><button onclick="setAll(1)">一键勾选</button><button onclick="setAll(0)">全部取消</button><button onclick="setDef()">重置</button></div><h4>首页</h4><div class="card">' + home + '</div><h4>我的页</h4><div class="card">' + mine + '</div>')
+    + '<script>var DEF=' + defs + ';function save(){var o=' + JSON.stringify(saved) + ';document.querySelectorAll("input[data-k]").forEach(function(x){o[x.dataset.k]=x.checked});var f=document.getElementById("fj_on");if(f){o.fj_on=f.checked;o.fj_mode=document.getElementById("fj_mode").value;o.fj_up=document.getElementById("fj_up").value}fetch(location.href,{method:"POST",body:JSON.stringify(o)})}'
     + 'document.querySelectorAll("input,select").forEach(function(c){c.onchange=save});'
     + 'function setAll(v){document.querySelectorAll("input[data-k]").forEach(function(x){x.checked=!!v});save()}'
     + 'function setDef(){document.querySelectorAll("input[data-k]").forEach(function(x){x.checked=!!DEF[x.dataset.k]});save()}<\/script>';
