@@ -399,7 +399,7 @@ function pbFields(b){var out=[],i=0;function vi(){var r=0,s=0;while(true){var x=
 function pbVal(b,f){var i=0;function vi(){var r=0,s=0;while(true){var x=f.raw[i++];r+=(x&127)*Math.pow(2,s);if(x<128)return r;s+=7}}vi();if(f.wt===2){var ln=vi();return f.raw.slice(i,i+ln)}return null}
 function pbWrap(fn,payload){var tag=fn*8+2,head=[];var t=tag;do{var x=t%128;t=Math.floor(t/128);head.push(t?x+128:x)}while(t);var ln=payload.length;do{var y=ln%128;ln=Math.floor(ln/128);head.push(ln?y+128:y)}while(ln);var out=new Uint8Array(head.length+payload.length);out.set(head);out.set(payload,head.length);return out}
 function pbJoin(parts){var n=0;parts.forEach(function(p){n+=p.length});var out=new Uint8Array(n),o=0;parts.forEach(function(p){out.set(p,o);o+=p.length});return out}
-function isAdItem(item){try{var f12=pbFields(item).filter(function(f){return f.fn===12})[0];if(!f12)return false;var v=pbVal(null,f12);if(v.length<200)return true;return !pbFields(v).some(function(f){return f.fn===1})}catch(e){return false}}
+function isAdItem(item){try{var fs=pbFields(item);var t=fs.filter(function(f){return f.fn===1&&f.wt===0})[0];if(t&&t.raw[t.raw.length-1]===5)return true;var f12=fs.filter(function(f){return f.fn===12})[0];if(!f12)return false;var v=pbVal(null,f12);if(v.length<200)return true;return !pbFields(v).some(function(f){return f.fn===1})}catch(e){return false}}
 function filterView(b){
   var top=pbFields(b).filter(function(f){return f.fn!==7&&!(f.fn===1&&isAdItem(pbVal(null,f)))});
   top=top.map(function(f){
