@@ -226,7 +226,7 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
       out = gzipDyn(out); var frame = new Uint8Array(5 + out.length); frame[0]=1;
       frame[1] = (out.length >>> 24) & 255; frame[2] = (out.length >>> 16) & 255; frame[3] = (out.length >>> 8) & 255; frame[4] = out.length & 255;
       frame.set(out, 5);
-      $done({ body: frame.buffer });
+      try{$notification.post('哔哩播放页','v58 '+raw.length+'->'+frame.length,'')}catch(e){} $done({ body: frame.buffer });
     } else $done({});
   } catch (e) { try{$notification.post('哔哩播放页','失败',String(e&&e.stack||e))}catch(x){} $done({}); }
 } else if (typeof $request !== 'undefined' && typeof $done === 'function') {
