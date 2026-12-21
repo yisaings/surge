@@ -111,6 +111,8 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
   } else {
     $done({ response: { status: 200, headers: { 'Content-Type': 'text/html;charset=utf-8' }, body: settingsPage($request.url.includes('settings/jianfang')) } });
   }
+} else if (typeof $request !== 'undefined' && $request.url.includes('Search/DefaultWords')) {
+  $done({ body: new Uint8Array([0,0,0,0,0]) });
 } else if (typeof $request !== 'undefined' && $request.url.includes('viewunite')) {
   try {
     var raw = $response.body;
