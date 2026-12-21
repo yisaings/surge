@@ -103,10 +103,7 @@ function settingsPage(onlyFj) {
     + 'function setDef(){document.querySelectorAll("input[data-k]").forEach(function(x){x.checked=!!DEF[x.dataset.k]});save()}<\/script>';
 }
 if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/square') && hide('home_search_hot', true)) {
-  $httpClient.get({ url: $request.url, headers: $request.headers }, function (err, resp, data) {
-    try { $done({ response: { status: 200, headers: { 'Content-Type': 'application/json' }, body: processBili($request.url, data) } }); }
-    catch (e) { $done({}); }
-  });
+  $done({ response: { status: 200, headers: { 'Content-Type': 'application/json' }, body: '{"code":0,"message":"OK","data":[]}' } });
 } else if (typeof $request !== 'undefined' && ($request.url.includes('settings/yisa') || $request.url.includes('settings/jianfang'))) {
   if ($request.method === 'POST') {
     try { $persistentStore.write($request.body || '{}', 'yisaBiliSw'); } catch (e) {}
@@ -403,7 +400,7 @@ function pbFields(b){var out=[],i=0;function vi(){var r=0,s=0;while(true){var x=
 function pbVal(b,f){var i=0;function vi(){var r=0,s=0;while(true){var x=f.raw[i++];r+=(x&127)*Math.pow(2,s);if(x<128)return r;s+=7}}vi();if(f.wt===2){var ln=vi();return f.raw.slice(i,i+ln)}return null}
 function pbWrap(fn,payload){var tag=fn*8+2,head=[];var t=tag;do{var x=t%128;t=Math.floor(t/128);head.push(t?x+128:x)}while(t);var ln=payload.length;do{var y=ln%128;ln=Math.floor(ln/128);head.push(ln?y+128:y)}while(ln);var out=new Uint8Array(head.length+payload.length);out.set(head);out.set(payload,head.length);return out}
 function pbJoin(parts){var n=0;parts.forEach(function(p){n+=p.length});var out=new Uint8Array(n),o=0;parts.forEach(function(p){out.set(p,o);o+=p.length});return out}
-function isPromoted(item){try{var f12=pbFields(item).filter(function(f){return f.fn===12})[0];if(!f12)return false;var v=pbVal(null,f12);if(v.length<200)return true;var f4=pbFields(v).filter(function(f){return f.fn===4})[0];return f4&&pbVal(null,f4).length>2000}catch(e){return false}}
+function isPromoted(item){try{var f12=pbFields(item).filter(function(f){return f.fn===12})[0];if(!f12)return false;var v=pbVal(null,f12);if(v.length<200)return true;var f4=pbFields(v).filter(function(f){return f.fn===4})[0];return f4&&pbVal(null,f4).length>500}catch(e){return false}}
 function filterView(b){
   var top=pbFields(b).filter(function(f){return f.fn!==7});
   top=top.map(function(f){
