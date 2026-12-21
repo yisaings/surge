@@ -1,3 +1,34 @@
+function gzipDeflate(d){
+ var out=[31,139,8,0,0,0,0,0,0,255],bits=0,nb=0,bytes=[];
+ function put(v,n){bits|=v<<nb;nb+=n;while(nb>=8){bytes.push(bits&255);bits>>=8;nb-=8}}
+ function rev(v,n){var r=0;for(var i=0;i<n;i++){r=(r<<1)|((v>>i)&1)}return r}
+ function lit(c){if(c<144)put(rev(0x30+c,8),8);else if(c<256)put(rev(0x190+c-144,9),9);else if(c<280)put(rev(c-256,7),7);else put(rev(0xc0+c-280,8),8)}
+ var LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+ var LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+ var DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+ var DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+ var table={};
+ put(1,1);put(1,2);
+ var i=0;
+ while(i<d.length){
+  var bestLen=0,bestDist=0;
+  if(i+2<d.length){var key=(d[i]<<16)|(d[i+1]<<8)|d[i+2];var cand=table[key]||[];
+   for(var c=cand.length-1;c>=0&&c>=cand.length-8;c--){var p=cand[c],dist=i-p;if(dist>32768)break;var l=0;while(l<258&&i+l<d.length&&d[p+l]===d[i+l])l++;if(l>bestLen){bestLen=l;bestDist=dist}}
+   cand.push(i);if(cand.length>64)cand.shift();table[key]=cand;}
+  if(bestLen>=3){
+   var li=0;while(li<28&&LB[li+1]<=bestLen)li++;
+   lit(257+li);if(LE[li])put(bestLen-LB[li],LE[li]);
+   var di=0;while(di<29&&DB[di+1]<=bestDist)di++;
+   put(rev(di,5),5);if(DE[di])put(bestDist-DB[di],DE[di]);
+   for(var j=1;j<bestLen;j++){var q=i+j;if(q+2<d.length){var k2=(d[q]<<16)|(d[q+1]<<8)|d[q+2];var a=table[k2]||[];a.push(q);if(a.length>64)a.shift();table[k2]=a}}
+   i+=bestLen;
+  }else{lit(d[i]);i++}
+ }
+ lit(256);if(nb>0)bytes.push(bits&255);
+ var crc=0xffffffff;for(var i2=0;i2<d.length;i2++){crc^=d[i2];for(var k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}crc=(crc^0xffffffff)>>>0;
+ var tail=[crc&255,(crc>>8)&255,(crc>>16)&255,(crc>>24)&255,d.length&255,(d.length>>8)&255,(d.length>>16)&255,(d.length>>24)&255];
+ return new Uint8Array(out.concat(bytes).concat(tail));
+}
 function gzipStore(d){var out=[31,139,8,0,0,0,0,0,0,255];var p=0;while(p<d.length||p===0){var n=Math.min(65535,d.length-p);var last=(p+n>=d.length)?1:0;out.push(last,n&255,(n>>8)&255,(~n)&255,((~n)>>8)&255);for(var i=0;i<n;i++)out.push(d[p+i]);p+=n;if(last)break}
 var crc=0xffffffff;for(var i=0;i<d.length;i++){crc^=d[i];for(var k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}crc=(crc^0xffffffff)>>>0;
 out.push(crc&255,(crc>>8)&255,(crc>>16)&255,(crc>>24)&255,d.length&255,(d.length>>8)&255,(d.length>>16)&255,(d.length>>24)&255);return new Uint8Array(out)}
@@ -138,7 +169,7 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
     if (raw && raw.length > 5 && raw[0] === 1) {
       var out = filterView(gunzip(raw.slice(5)));
       
-      out = gzipStore(out); var frame = new Uint8Array(5 + out.length); frame[0]=1;
+      out = gzipDeflate(out); var frame = new Uint8Array(5 + out.length); frame[0]=1;
       frame[1] = (out.length >>> 24) & 255; frame[2] = (out.length >>> 16) & 255; frame[3] = (out.length >>> 8) & 255; frame[4] = out.length & 255;
       frame.set(out, 5);
       var hd={};try{for(var k in $response.headers){if(k.toLowerCase()!=='content-length')hd[k]=$response.headers[k]}}catch(e){} $done({ body: frame.buffer, headers: hd });
