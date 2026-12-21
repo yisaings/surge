@@ -1,3 +1,57 @@
+function gzipDyn(d){
+ var LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+ var LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+ var DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+ var DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+ var toks=[],table={},i=0;
+ while(i<d.length){var bl=0,bd=0;
+  if(i+2<d.length){var key=(d[i]<<16)|(d[i+1]<<8)|d[i+2],cand=table[key]||[];
+   for(var c=cand.length-1;c>=0&&c>=cand.length-16;c--){var p=cand[c],dist=i-p;if(dist>32768)break;var l=0;while(l<258&&i+l<d.length&&d[p+l]===d[i+l])l++;if(l>bl){bl=l;bd=dist}}
+   cand.push(i);if(cand.length>128)cand.shift();table[key]=cand}
+  if(bl>=3){toks.push([bl,bd]);for(var j=1;j<bl;j++){var q=i+j;if(q+2<d.length){var k2=(d[q]<<16)|(d[q+1]<<8)|d[q+2],a=table[k2]||[];a.push(q);if(a.length>128)a.shift();table[k2]=a}}i+=bl}
+  else{toks.push(d[i]);i++}}
+ toks.push(256);
+ function lens(freq,n){var items=[];for(var s=0;s<n;s++)if(freq[s])items.push([freq[s],s]);
+  if(items.length===1){var L=new Array(n).fill(0);L[items[0][1]]=1;return L}
+  var L=new Array(n).fill(0),nodes=items.map(function(x){return{w:x[0],syms:[x[1]]}});
+  while(nodes.length>1){nodes.sort(function(a,b){return a.w-b.w});var a=nodes.shift(),b=nodes.shift();
+   a.syms.concat(b.syms).forEach(function(s){L[s]++});nodes.push({w:a.w+b.w,syms:a.syms.concat(b.syms)})}
+  for(var s2=0;s2<n;s2++)if(L[s2]>15)L[s2]=15;
+  var over=0;for(var s3=0;s3<n;s3++)if(L[s3])over+=Math.pow(2,15-L[s3]);
+  while(over>32768){var best=-1;for(var s4=0;s4<n;s4++)if(L[s4]>0&&L[s4]<15&&(best<0||freq[s4]<freq[best]))best=s4;over-=Math.pow(2,15-L[best]);L[best]++;over+=Math.pow(2,15-L[best])}
+  return L}
+ function codes(L){var blc=new Array(16).fill(0);L.forEach(function(l){if(l)blc[l]++});var next=new Array(16).fill(0),code=0;
+  for(var b=1;b<16;b++){code=(code+blc[b-1])<<1;next[b]=code}
+  return L.map(function(l){return l?next[l]++:0})}
+ var lf=new Array(288).fill(0),df=new Array(32).fill(0);
+ toks.forEach(function(t){if(Array.isArray(t)){var li=0;while(li<28&&LB[li+1]<=t[0])li++;lf[257+li]++;var di=0;while(di<29&&DB[di+1]<=t[1])di++;df[di]++}else lf[t]++});
+ var ll=lens(lf,288),dl=lens(df,32),lc=codes(ll),dc=codes(dl);
+ var bytes=[],bits=0,nb=0;
+ function put(v,n){bits|=v<<nb;nb+=n;while(nb>=8){bytes.push(bits&255);bits>>=8;nb-=8}}
+ function rev(v,n){var r=0;for(var x=0;x<n;x++)r=(r<<1)|((v>>x)&1);return r}
+ put(1,1);put(2,2);
+ var hlit=288;while(hlit>257&&!ll[hlit-1])hlit--;
+ var hdist=32;while(hdist>1&&!dl[hdist-1])hdist--;
+ put(hlit-257,5);put(hdist-1,5);
+ var seq=ll.slice(0,hlit).concat(dl.slice(0,hdist)),rle=[],x=0;
+ while(x<seq.length){var v=seq[x],run=1;while(x+run<seq.length&&seq[x+run]===v)run++;
+  if(v===0){var r=run;while(r>=11){var take=Math.min(r,138);rle.push([18,take-11,7]);r-=take}if(r>=3)rle.push([17,r-3,3]),r=0;while(r-->0)rle.push([0,0,0])}
+  else{rle.push([v,0,0]);var r2=run-1;while(r2>=3){var take2=Math.min(r2,6);rle.push([16,take2-3,2]);r2-=take2}while(r2-->0)rle.push([v,0,0])}
+  x+=run}
+ var cf=new Array(19).fill(0);rle.forEach(function(t){cf[t[0]]++});
+ var cl=lens(cf,19),cc=codes(cl),order=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+ var hclen=19;while(hclen>4&&!cl[order[hclen-1]])hclen--;
+ put(hclen-4,4);
+ for(var o=0;o<hclen;o++)put(cl[order[o]],3);
+ rle.forEach(function(t){put(rev(cc[t[0]],cl[t[0]]),cl[t[0]]);if(t[2])put(t[1],t[2])});
+ toks.forEach(function(t){if(Array.isArray(t)){var li=0;while(li<28&&LB[li+1]<=t[0])li++;put(rev(lc[257+li],ll[257+li]),ll[257+li]);if(LE[li])put(t[0]-LB[li],LE[li]);
+  var di=0;while(di<29&&DB[di+1]<=t[1])di++;put(rev(dc[di],dl[di]),dl[di]);if(DE[di])put(t[1]-DB[di],DE[di])}
+  else put(rev(lc[t],ll[t]),ll[t])});
+ if(nb>0)bytes.push(bits&255);
+ var crc=0xffffffff;for(var i2=0;i2<d.length;i2++){crc^=d[i2];for(var k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}crc=(crc^0xffffffff)>>>0;
+ var tail=[crc&255,(crc>>8)&255,(crc>>16)&255,(crc>>24)&255,d.length&255,(d.length>>8)&255,(d.length>>16)&255,(d.length>>24)&255];
+ return new Uint8Array([31,139,8,0,0,0,0,0,0,255].concat(bytes).concat(tail));
+}
 function gzipDeflate(d){
  var out=[31,139,8,0,0,0,0,0,0,255],bits=0,nb=0,bytes=[];
  function put(v,n){bits|=v<<nb;nb+=n;while(nb>=8){bytes.push(bits&255);bits>>=8;nb-=8}}
@@ -169,10 +223,10 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
     if (raw && raw.length > 5 && raw[0] === 1) {
       var out = filterView(gunzip(raw.slice(5)));
       
-      var frame = new Uint8Array(5 + out.length); frame[0]=0;
+      out = gzipDyn(out); var frame = new Uint8Array(5 + out.length); frame[0]=1;
       frame[1] = (out.length >>> 24) & 255; frame[2] = (out.length >>> 16) & 255; frame[3] = (out.length >>> 8) & 255; frame[4] = out.length & 255;
       frame.set(out, 5);
-      var hd={};try{for(var k in $response.headers){if(k.toLowerCase()!=='content-length'&&k.toLowerCase()!=='grpc-encoding')hd[k]=$response.headers[k]}}catch(e){} hd['grpc-encoding']='identity'; $done({ body: frame.buffer, headers: hd });
+      var hd={};try{for(var k in $response.headers){if(k.toLowerCase()!=='content-length'&&k.toLowerCase()!=='grpc-encoding')hd[k]=$response.headers[k]}}catch(e){} $done({ body: frame.buffer, headers: hd });
     } else $done({});
   } catch (e) { try{$notification.post('哔哩播放页','失败',String(e&&e.stack||e))}catch(x){} $done({}); }
 } else if (typeof $request !== 'undefined' && typeof $done === 'function') {
