@@ -64,10 +64,27 @@ function processBili(url, body) {
 const LABELS = { home_splash:'开屏', home_banner:'首页大图', home_game:'右上游戏图标', home_mall:'底栏会员购', home_publish:'底栏发布加号', home_live:'顶栏直播', home_hot:'顶栏热门', home_popup:'推送弹窗', mine_vip:'大会员横幅', mine_creative:'创作中心整区', mine_service:'我的服务整区', mine_more:'更多服务整区', mine_miniapp:'在用小程序', mine_course:'我的课程', mine_freeflow:'看视频免流量', mine_dress:'个性装扮', mine_wallet:'我的钱包', mine_game:'游戏中心', mine_mallorder:'会员购订单', mine_live:'我的直播', mine_bihuo:'必火推广', mine_community:'社区中心', mine_workshop:'工房', mine_energy:'能量加油站', mine_report:'年度报告' };
 const DEF = { home_splash:true, home_banner:true, home_game:true, home_mall:true, home_popup:true };
 function settingsPage() {
-  const row = k => '<label style="display:flex;justify-content:space-between;padding:14px 4px;border-bottom:1px solid #333"><span>' + LABELS[k] + '</span><input type="checkbox" data-k="' + k + '"' + (hide(k, !!DEF[k]) ? ' checked' : '') + ' style="width:22px;height:22px"></label>';
+  const row = k => '<div class="row"><div class="t">' + LABELS[k] + '<div class="s">隐藏' + LABELS[k] + '</div></div><label class="sw"><input type="checkbox" data-k="' + k + '"' + (hide(k, !!DEF[k]) ? ' checked' : '') + '><i></i></label></div>';
   const home = Object.keys(LABELS).filter(k => k.indexOf('home_') === 0).map(row).join('');
   const mine = Object.keys(LABELS).filter(k => k.indexOf('mine_') === 0).map(row).join('');
-  return '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="background:#111;color:#eee;font-family:-apple-system;padding:16px"><h3>精简开关（勾选=隐藏）</h3><h4>首页</h4>' + home + '<h4>我的页</h4>' + mine + '<script>document.querySelectorAll("input").forEach(function(c){c.onchange=function(){var o={};document.querySelectorAll("input").forEach(function(x){o[x.dataset.k]=x.checked});fetch(location.href,{method:"POST",body:JSON.stringify(o)}).then(function(){})}})<\/script></body>';
+  const defs = JSON.stringify(DEF);
+  return '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>'
+    + '*{box-sizing:border-box}body{margin:0;background:#0f0f12;color:#f2f2f5;font-family:-apple-system,BlinkMacSystemFont;padding:18px 14px 40px}'
+    + 'h2{text-align:center;font-size:18px;margin:4px 0 4px}.tip{text-align:center;color:#8e8e96;font-size:12px;margin-bottom:16px}'
+    + '.btns{display:flex;gap:10px;margin-bottom:20px}.btns button{flex:1;background:#26262c;color:#f2f2f5;border:0;border-radius:12px;padding:13px 0;font-size:15px}'
+    + '.btns button:active{background:#33333b}h4{color:#8e8e96;font-size:13px;font-weight:400;margin:18px 4px 8px}'
+    + '.card{background:#1c1c21;border-radius:16px;padding:2px 16px}.row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid #2a2a31}'
+    + '.row:last-child{border-bottom:0}.t{font-size:16px}.s{color:#8e8e96;font-size:12px;margin-top:3px}'
+    + '.sw{position:relative;width:52px;height:32px;flex:none}.sw input{opacity:0;width:0;height:0}.sw i{position:absolute;inset:0;background:#3a3a42;border-radius:32px;transition:.2s}'
+    + '.sw i:before{content:"";position:absolute;width:28px;height:28px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s}'
+    + '.sw input:checked+i{background:#0a84ff}.sw input:checked+i:before{transform:translateX(20px)}</style>'
+    + '<h2>精简开关</h2><div class="tip">修改后重启哔哩哔哩以确保全部生效</div>'
+    + '<div class="btns"><button onclick="setAll(1)">全部隐藏</button><button onclick="setAll(0)">全部恢复</button><button onclick="setDef()">恢复默认</button></div>'
+    + '<h4>首页</h4><div class="card">' + home + '</div><h4>我的页</h4><div class="card">' + mine + '</div>'
+    + '<script>var DEF=' + defs + ';function save(){var o={};document.querySelectorAll("input").forEach(function(x){o[x.dataset.k]=x.checked});fetch(location.href,{method:"POST",body:JSON.stringify(o)})}'
+    + 'document.querySelectorAll("input").forEach(function(c){c.onchange=save});'
+    + 'function setAll(v){document.querySelectorAll("input").forEach(function(x){x.checked=!!v});save()}'
+    + 'function setDef(){document.querySelectorAll("input").forEach(function(x){x.checked=!!DEF[x.dataset.k]});save()}<\/script>';
 }
 if (typeof $request !== 'undefined' && $request.url.includes('settings/yisa')) {
   if ($request.method === 'POST') {
