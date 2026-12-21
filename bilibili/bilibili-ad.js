@@ -118,7 +118,7 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
     var raw = $response.body instanceof Uint8Array ? $response.body : new Uint8Array($response.body);
     if (raw && raw.length > 5 && raw[0] === 1) {
       var ds = new DecompressionStream('gzip');
-      var stream = new Blob([raw.slice(5)]).stream().pipeThrough(ds);
+      var stream = new Blob([raw.slice(5).buffer]).stream().pipeThrough(ds);
       new Response(stream).arrayBuffer().then(function (ab) {
         var out = filterView(new Uint8Array(ab)); try{$notification.post('哔哩播放页','过滤完成',String(raw.length)+'->'+String(out.length))}catch(e){}
         var frame = new Uint8Array(5 + out.length);
