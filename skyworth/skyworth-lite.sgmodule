@@ -1,0 +1,9 @@
+#!name=创维智慧云精简
+#!desc=去首页轮播横幅运营位与广告SDK
+#!category=【yisa】Sgmodule
+[Rule]
+DOMAIN-SUFFIX,ubixioe.com,REJECT
+[Script]
+创维云精简 = type=http-response,pattern=^https://app\.skyworthdigitaliot\.com/skyworth(Operation|Contractor)/,requires-body=true,max-size=262144,script-path=https://raw.githubusercontent.com/yisaings/surge/main/skyworth/skyworth-lite.js?v=2
+[MITM]
+hostname = %APPEND% app.skyworthdigitaliot.com
