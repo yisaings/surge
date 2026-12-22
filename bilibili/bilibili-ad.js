@@ -369,13 +369,13 @@ async function fjMain(body, reqUrl) {
         let isPad = reqUrl.indexOf('device=pad') !== -1;
 
         if (obj?.code === 0 && targetList) {
-            let needCount = targetList.filter(card => card.goto === 'av').length;
+            targetList = targetList.filter(card => ['av','vertical_av'].includes(card.goto)); if(isApp) obj.data.items = targetList; else obj.data.item = targetList; let needCount = targetList.length;
             if (videoPool.length < needCount + 30) {
                 await fillPool();
             }
 
             for (let i = 0; i < targetList.length; i++) {
-                if (targetList[i].goto === 'av' && videoPool.length > 0) {
+                if (videoPool.length > 0) {
                     let newVideo = videoPool.shift();
                     shownBvids.add(newVideo.bvid);
                     if (targetList[i].ad_info) delete targetList[i].ad_info;
