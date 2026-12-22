@@ -1,11 +1,11 @@
 #!name=大麦精简
-#!desc=去开屏广告
+#!desc=去开屏广告并迫MTOP回落
 #!category=【yisa】Sgmodule
-
-
+[Rule]
+AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,UDP)),REJECT
 [URL Rewrite]
 ^https://youku-crm-product\.youku\.com/adm-creative-manage/ _ reject
-
-
+[Header Rewrite]
+http-request ^https://acs\.m\.taobao\.com/ header-replace Accept-Encoding gzip
 [MITM]
-hostname = %APPEND% youku-crm-product.youku.com
+hostname = %APPEND% youku-crm-product.youku.com, acs.m.taobao.com
