@@ -1,35 +1,9 @@
-#!name=创维智慧云精简
-#!desc=首页轮播与横幅空白，拦开屏广告
+#!name=创维云精简
+#!desc=去横幅运营位与广告SDK
 #!category=【yisa】Sgmodule
-[Script]
-创维轮播接口空列表 = type=http-response,pattern=^https://app\.skyworthdigitaliot\.com/skyworthOperation/v1/appOperation/allBannerConfig,script-path=https://raw.githubusercontent.com/yisaings/surge/refs/heads/main/skyworth/skyworth-banner-emptylist.js,requires-body=true
 [Rule]
-DOMAIN,p66-ad.adkwai.com,REJECT
-DOMAIN,p4-lm.adukwai.com,REJECT
-DOMAIN,api-access.pangolin-sdk-toutiao.com,REJECT
-DOMAIN,api-access.pangolin-sdk-toutiao1.com,REJECT
-DOMAIN,open.e.kuaishou.cn,REJECT
-DOMAIN,gdfp.gifshow.com,REJECT
-DOMAIN,mi.gdt.qq.com,REJECT
-DOMAIN,v2mi.gdt.qq.com,REJECT
-DOMAIN,pgdt.ugdtimg.com,REJECT
-DOMAIN,mobads.baidu.com,REJECT
-DOMAIN,wn.pos.baidu.com,REJECT
-DOMAIN,ssp.iytcdn.com,REJECT
-DOMAIN,sdk.llyclub.cn,REJECT
-DOMAIN,sdk.1rtb.net,REJECT
-DOMAIN,sdk.adx.adwangmai.com,REJECT
-DOMAIN,sdk-cfg.adx.adwangmai.com,REJECT
-DOMAIN,s.tuia.cn,REJECT
-DOMAIN,api.edimob.com,REJECT
-DOMAIN,sdk-track.66mobi.com,REJECT
-DOMAIN,dspvideo.umeng.com,REJECT
-DOMAIN,entry-su1.ubixioe.com,REJECT
-DOMAIN,ubidding-data-u1.ubixioe.com,REJECT
-DOMAIN,adx-cfg-u1.ubixioe.com,REJECT
-DOMAIN,e-u1.ubixioe.com,REJECT
-DOMAIN,bid.buluken.com,REJECT
-DOMAIN,sl.buluken.com,REJECT
-DOMAIN,sdkconf.buluken.com,REJECT
+DOMAIN-SUFFIX,ubixioe.com,REJECT
+[Script]
+创维云精简 = type=http-response,pattern=^https://app\.skyworthdigitaliot\.com/skyworth(Operation|Contractor)/,requires-body=true,max-size=262144,script-path=https://raw.githubusercontent.com/yisaings/surge/main/skyworth/skyworth-ad.js?v=1
 [MITM]
 hostname = %APPEND% app.skyworthdigitaliot.com
