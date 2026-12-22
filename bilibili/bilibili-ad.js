@@ -104,7 +104,7 @@ function settingsPage(onlyFj) {
     + 'function setDef(){document.querySelectorAll("input[data-k]").forEach(function(x){x.checked=!!DEF[x.dataset.k]});save()}<\/script>';
 }
 if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/square')) {
-  $done({ response: { status: 200, headers: { 'Content-Type': 'application/json' }, body: '{"code":0,"message":"OK","data":[]}' } });
+  try { let o = JSON.parse($response.body); if (Array.isArray(o.data)) o.data = o.data.filter(x => x && (x.type === 'history' || /历史/.test(x.title || ''))); $done({ body: JSON.stringify(o) }); } catch (e) { $done({}); }
 } else if (typeof $request !== 'undefined' && ($request.url.includes('settings/yisa') || $request.url.includes('settings/jianfang'))) {
   if ($request.method === 'POST') {
     try { $persistentStore.write($request.body || '{}', 'yisaBiliSw'); } catch (e) {}
