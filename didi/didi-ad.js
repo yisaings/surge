@@ -16,6 +16,7 @@ function processDiDi() {
         return n.nav_id === 'chu_xing';
       });
     }
+    if (Array.isArray(data.order_cards_list)) data.order_cards_list = data.order_cards_list.filter(function(k){return ['inprogress_order_card','call_car_card_80','nav_list_card'].indexOf(k)!==-1;});
     var navList = data.order_cards && data.order_cards.nav_list_card;
     if (navList && Array.isArray(navList.data)) {
       var keepNav = ['dache_anycar', 'carmate', 'driverservice', 'yuancheng', 'pincheche'];
