@@ -114,6 +114,8 @@ if (typeof $request !== 'undefined' && $request.url.includes('/x/v2/search/squar
   }
 } else if (typeof $request !== 'undefined' && $request.url.includes('Search/DefaultWords')) {
   var hd2={};try{for(var k2 in $response.headers){if(k2.toLowerCase()!=='content-length')hd2[k2]=$response.headers[k2]}}catch(e){} $done({ body: new Uint8Array([0,0,0,0,0]).buffer, headers: hd2 });
+} else if (typeof $request !== 'undefined' && $request.url.includes('PlayPause')) {
+  var hd3={};try{for(var k3 in $response.headers){if(k3.toLowerCase()!=='content-length')hd3[k3]=$response.headers[k3]}}catch(e){} $done({ body: new Uint8Array([0,0,0,0,0]).buffer, headers: hd3 });
 } else if (typeof $request !== 'undefined' && $request.url.includes('viewunite')) {
   try {
     var raw = $response.body instanceof Uint8Array ? $response.body : new Uint8Array($response.body);
