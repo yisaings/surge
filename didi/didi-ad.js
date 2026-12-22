@@ -27,7 +27,7 @@ function processDiDi() {
     var dc = data.disorder_cards || {};
     var oc = data.order_cards || {};
     ['communicate_card', 'riding_code_card', 'scan_card'].forEach(function (k) { delete dc[k]; });
-    ['marketing_card', 'super_banner_card', 'car_owner_widget_card', 'guess_card'].forEach(function (k) {
+    ['marketing_card', 'super_banner_card', 'car_owner_widget_card', 'guess_card', 'welfare_card', 'rent_car_card', 'coupon_card', 'activity_card', 'banner_card'].forEach(function (k) {
       delete oc[k];
       delete dc[k];
     });
