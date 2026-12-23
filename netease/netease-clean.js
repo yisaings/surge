@@ -196,11 +196,21 @@ try { obj.data.blockCodeOrderList = JSON.stringify(JSON.parse(obj.data.blockCode
 }
 }
 var SW_URL = "orpheus://openurl?url=" + encodeURIComponent("https://interface3.music.163.com/settings/yisa?nm_style=sbt");
-if (url.indexOf("/side-bar/mini-program/music-service/account") >= 0 && Array.isArray(obj.data)) {
-obj.data = obj.data.filter(function (x) { return x.name !== "精简开关" || x.id === 1052600; });
-obj.data.forEach(function (x) {
-if (x.id === 1052600 || x.name === "商城") { x.name = "精简开关"; x.url = SW_URL; x.description = "精简开关"; }
+if (url.indexOf("/homepage/miniprogram/market/list") >= 0 && obj.data) {
+var swItem = null;
+(obj.data.marketItemList || []).forEach(function (x) {
+if (x.id === 1076000 || x.name === "云放空") { x.name = "精简开关"; x.copywrite = "精简开关"; x.url = SW_URL; x.newMineCategory = "music_function"; swItem = x; }
 });
+if (swItem) {
+if (obj.data.stickTopItemGroup && Array.isArray(obj.data.stickTopItemGroup.itemVOList)) {
+obj.data.stickTopItemGroup.itemVOList = obj.data.stickTopItemGroup.itemVOList.filter(function (x) { return x.id !== 1076000; });
+obj.data.stickTopItemGroup.itemVOList.unshift(swItem);
+}
+(obj.data.groupConfigDTOList || []).forEach(function (g) {
+if (Array.isArray(g.ids)) g.ids = g.ids.filter(function (id) { return id !== 1076000; });
+if (g.name === "功能应用" && Array.isArray(g.ids)) g.ids.unshift(1076000);
+});
+}
 }
 if (SW.comment && url.indexOf("/comment/feed/inserted/") >= 0 && obj.data && Array.isArray(obj.data.records)) {
 obj.data.records = obj.data.records.filter(function (r) {
