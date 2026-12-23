@@ -196,23 +196,6 @@ try { obj.data.blockCodeOrderList = JSON.stringify(JSON.parse(obj.data.blockCode
 }
 }
 var SW_URL = "orpheus://openurl?url=" + encodeURIComponent("https://interface3.music.163.com/settings/yisa?nm_style=sbt");
-if (url.indexOf("/link/home/framework/top/tab") >= 0 && obj.data && Array.isArray(obj.data.commonResourceList)) {
-obj.data.commonResourceList = obj.data.commonResourceList.filter(function (x) { return x.resCode !== "yisaSwitch"; });
-var tpl = null;
-obj.data.commonResourceList.forEach(function (x) { if (x.resCode === "music") tpl = x; });
-if (!tpl && obj.data.commonResourceList.length) tpl = obj.data.commonResourceList[obj.data.commonResourceList.length - 1];
-if (tpl) {
-var swTab = JSON.parse(JSON.stringify(tpl));
-swTab.resCode = "yisaSwitch"; swTab.title = "精简"; swTab.url = SW_URL; swTab.urlType = "native"; swTab.trp_type = "musicTopTab"; swTab.trp_id = "yisa_switch_tab";
-obj.data.commonResourceList.push(swTab);
-}
-}
-if (url.indexOf("/homepage/miniprogram/entrance/list") >= 0 && obj.data && Array.isArray(obj.data.entranceList)) {
-obj.data.entranceList = obj.data.entranceList.filter(function (x) { return x.code !== "YISA_SWITCH"; });
-obj.data.entranceList.forEach(function (x) {
-if (x.code === "MUSIC_APPLET") { x.name = "精简"; x.url = SW_URL; }
-});
-}
 if (url.indexOf("/side-bar/mini-program/music-service/account") >= 0 && Array.isArray(obj.data)) {
 obj.data = obj.data.filter(function (x) { return x.name !== "精简开关" || x.id === 1052600; });
 obj.data.forEach(function (x) {
