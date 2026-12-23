@@ -196,6 +196,11 @@ try { obj.data.blockCodeOrderList = JSON.stringify(JSON.parse(obj.data.blockCode
 }
 }
 var SW_URL = "orpheus://openurl?url=" + encodeURIComponent("https://interface3.music.163.com/settings/yisa?nm_style=sbt");
+if (url.indexOf("/homepage/miniprogram/entrance/list") >= 0 && obj.data && Array.isArray(obj.data.entranceList)) {
+obj.data.entranceList.forEach(function (x) {
+if (x.code === "MUSIC_APPLET") { x.name = "精简"; x.url = SW_URL; }
+});
+}
 if (url.indexOf("/homepage/miniprogram/market/list") >= 0 && obj.data) {
 var swItem = null;
 (obj.data.marketItemList || []).forEach(function (x) {
