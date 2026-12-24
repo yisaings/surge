@@ -1,7 +1,8 @@
 const CK_KEY = "dian115_portal_token";
 const BASE = "https://m.dian115.com";
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Mobile/24A446 Safari/604.1";
-const SCRIPT_VERSION = "v11";
+const SCRIPT_VERSION = "v12";
+const SIGN_MODE = /lucky|\u968f\u673a|\u8fd0\u6c14/i.test(typeof $argument !== "undefined" ? String($argument) : "") ? "lucky" : "normal";
 
 function bufToB64url(buf) {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -290,7 +291,7 @@ async function doSignin() {
       headers["X-Portal-Browser-Session"] = sessionId;
       headers["X-Portal-Browser-Version"] = "2";
     }
-    const r = await httpPost(BASE + "/api/portal/signin", headers, JSON.stringify({ mode: "normal" }));
+    const r = await httpPost(BASE + "/api/portal/signin", headers, JSON.stringify({ mode: SIGN_MODE }));
     let msg = r.data || "";
     try {
       const j = JSON.parse(r.data);
