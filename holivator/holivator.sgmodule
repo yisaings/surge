@@ -1,6 +1,6 @@
 #!name=Holivator 自动签到
 #!desc=打开小程序时存 token，每天自动签到
-#!category=【yisa】Sgmodule
+#!category=【yisa】签到
 
 
 [Script]
