@@ -151,15 +151,37 @@ if (typeof $request !== 'undefined' && $request.url.includes('View/ViewEndPage')
   try {
     var raw = $response.body instanceof Uint8Array ? $response.body : new Uint8Array($response.body);
     if (raw && raw.length >= 5) {
-      var payload = raw[0] === 1 ? $utils.ungzip(raw.slice(5)) : raw.slice(5);
-      var out = grpcHandle($request.url, payload);
-      if (out) {
-        var frame = new Uint8Array(5 + out.length); frame[0] = 0;
-        frame[1] = (out.length >>> 24) & 255; frame[2] = (out.length >>> 16) & 255; frame[3] = (out.length >>> 8) & 255; frame[4] = out.length & 255;
-        frame.set(out, 5);
-        var hd = {}; for (var hk in $response.headers) { if (hk.toLowerCase() !== 'content-length' && hk.toLowerCase() !== 'content-encoding') hd[hk] = $response.headers[hk]; }
-        $done({ body: frame, headers: hd });
-      } else $done({});
+      var frames = [], off = 0, bad = false;
+      while (off < raw.length) {
+        if (off + 5 > raw.length) { bad = true; break; }
+        var flen = ((raw[off + 1] << 24) | (raw[off + 2] << 16) | (raw[off + 3] << 8) | raw[off + 4]) >>> 0;
+        if (off + 5 + flen > raw.length) { bad = true; break; }
+        frames.push({ flag: raw[off], data: raw.slice(off + 5, off + 5 + flen), orig: raw.slice(off, off + 5 + flen) });
+        off += 5 + flen;
+      }
+      if (bad || !frames.length) $done({});
+      else {
+        var parts = [], changed = false;
+        for (var fi = 0; fi < frames.length; fi++) {
+          var payload = frames[fi].flag === 1 ? $utils.ungzip(frames[fi].data) : frames[fi].data;
+          if (!(payload instanceof Uint8Array)) payload = new Uint8Array(payload);
+          var out = grpcHandle($request.url, payload);
+          if (out) {
+            changed = true;
+            var frame = new Uint8Array(5 + out.length); frame[0] = 0;
+            frame[1] = (out.length >>> 24) & 255; frame[2] = (out.length >>> 16) & 255; frame[3] = (out.length >>> 8) & 255; frame[4] = out.length & 255;
+            frame.set(out, 5);
+            parts.push(frame);
+          } else parts.push(frames[fi].orig);
+        }
+        if (changed) {
+          var total = 0; parts.forEach(function (x) { total += x.length; });
+          var joined = new Uint8Array(total), jo = 0;
+          parts.forEach(function (x) { joined.set(x, jo); jo += x.length; });
+          var hd = {}; for (var hk in $response.headers) { if (hk.toLowerCase() !== 'content-length' && hk.toLowerCase() !== 'content-encoding') hd[hk] = $response.headers[hk]; }
+          $done({ body: joined, headers: hd });
+        } else $done({});
+      }
     } else $done({});
   } catch (e) { $done({}); }
 } else if (typeof $request !== 'undefined' && typeof $done === 'function') {
@@ -294,6 +316,7 @@ function grpcHandle(url, b) {
   if (url.endsWith('view.v1.View/View')) { var r3 = pbFilterRep(pbDrop(b, [30]), 10, function (i) { return !isRelateAdOld(i); }); return cdn ? cdnPreloadBytes(r3) : r3; }
   if (url.includes('view.v1.View/RelatesFeed') || url.includes('view.v1.View/PlayerRelates')) { var r4 = pbFilterRep(b, 1, function (i) { return !isRelateAdOld(i); }); return cdn ? cdnPreloadBytes(r4) : r4; }
   if (url.includes('dynamic.v2.Dynamic/Dyn')) {
+    if (b.length > 524288) return null;
     if (url.includes('Personal')) return cdn ? cdnPreloadBytes(b) : null;
     var d = b;
     if (cdn) d = cdnPreloadBytes(d);
@@ -607,8 +630,8 @@ async function fjMain(body, reqUrl) {
 }
 
 
-function pbFields(b){var out=[],i=0;function vi(){var r=0,s=0;while(true){var x=b[i++];r+=(x&127)*Math.pow(2,s);if(x<128)return r;s+=7}}while(i<b.length){var st=i,tag=vi(),fn=Math.floor(tag/8),wt=tag%8;if(wt===0){vi()}else if(wt===2){var ln=vi();i+=ln}else if(wt===5){i+=4}else if(wt===1){i+=8}else break;out.push({fn:fn,wt:wt,raw:b.slice(st,i),valStart:st})}return out}
-function pbVal(b,f){var i=0;function vi(){var r=0,s=0;while(true){var x=f.raw[i++];r+=(x&127)*Math.pow(2,s);if(x<128)return r;s+=7}}vi();if(f.wt===2){var ln=vi();return f.raw.slice(i,i+ln)}return null}
+function pbFields(b){var out=[],i=0;function vi(){var r=0,s=0;while(true){if(i>=b.length||s>63)throw new Error('pb');var x=b[i++];r+=(x&127)*Math.pow(2,s);if(x<128)return r;s+=7}}while(i<b.length){var st=i,tag=vi(),fn=Math.floor(tag/8),wt=tag%8;if(wt===0){vi()}else if(wt===2){var ln=vi();if(i+ln>b.length)throw new Error('pb');i+=ln}else if(wt===5){if(i+4>b.length)throw new Error('pb');i+=4}else if(wt===1){if(i+8>b.length)throw new Error('pb');i+=8}else throw new Error('pb');out.push({fn:fn,wt:wt,raw:b.slice(st,i),valStart:st})}return out}
+function pbVal(b,f){var i=0;function vi(){var r=0,s=0;while(true){if(i>=f.raw.length||s>63)throw new Error('pb');var x=f.raw[i++];r+=(x&127)*Math.pow(2,s);if(x<128)return r;s+=7}}vi();if(f.wt===2){var ln=vi();if(i+ln>f.raw.length)throw new Error('pb');return f.raw.slice(i,i+ln)}return null}
 function pbWrap(fn,payload){var tag=fn*8+2,head=[];var t=tag;do{var x=t%128;t=Math.floor(t/128);head.push(t?x+128:x)}while(t);var ln=payload.length;do{var y=ln%128;ln=Math.floor(ln/128);head.push(ln?y+128:y)}while(ln);var out=new Uint8Array(head.length+payload.length);out.set(head);out.set(payload,head.length);return out}
 function pbJoin(parts){var n=0;parts.forEach(function(p){n+=p.length});var out=new Uint8Array(n),o=0;parts.forEach(function(p){out.set(p,o);o+=p.length});return out}
 function isAdItem(item){try{var txt='';try{txt=new TextDecoder().decode(item)}catch(e){} if(txt.indexOf('点击即玩')>=0||txt.indexOf('去拼多多')>=0)return true;var fs=pbFields(item);var t=fs.filter(function(f){return f.fn===1&&f.wt===0})[0];if(t&&t.raw[t.raw.length-1]===5)return true;var f12=fs.filter(function(f){return f.fn===12})[0];if(!f12)return false;var v=pbVal(null,f12);if(v.length<200)return true;return !pbFields(v).some(function(f){return f.fn===1})}catch(e){return false}}
